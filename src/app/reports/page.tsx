@@ -27,7 +27,7 @@ export default function ReportsPage() {
     // Collections
     const employeesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'employees') : null, [firestore]);
     const schedulesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'schedules') : null, [firestore]);
-    const employmentLimitsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'employmentLimits') : null, [firestore]);
+    const employmentLimitsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'employmentTypeLimits') : null, [firestore]);
     
     const { data: employees, isLoading: isLoadingEmployees } = useCollection<Employee>(employeesCollection);
     const { data: schedules, isLoading: isLoadingSchedules } = useCollection<Schedule>(schedulesCollection);
