@@ -1,0 +1,13 @@
+{
+  "root": true,
+  "extends": ["next/core-web-vitals"],
+  "ignorePatterns": [
+    "chrome-devtools-mcp/**",
+    "emulator-data/**",
+    "node_modules/**"
+  ],
+  "rules": {
+    "no-debugger": "warn",
+    "no-console": ["warn", { "allow": ["warn", "error"] }]
+  }
+}
