@@ -12,25 +12,28 @@ export function initializeFirebase() {
   const firestore = getFirestore(firebaseApp);
   const auth = getAuth(firebaseApp);
 
-  // Aby użyć lokalnych emulatorów, uruchom: npm run emulators
-  // Aby wyłączyć emulatory i użyć produkcyjnego Firebase, zmień poniższe na false
-  const USE_EMULATORS = process.env.NEXT_PUBLIC_USE_EMULATORS === 'true';
+  // Połącz z emulatorem jeśli NEXT_PUBLIC_USE_EMULATORS=true
+  const useEmulators = process.env.NEXT_PUBLIC_USE_EMULATORS === 'true';
 
-  if (USE_EMULATORS && process.env.NODE_ENV === 'development') {
+  if (useEmulators) {
+    // This check is to prevent errors on hot-reloads.
+    // Using a simple flag on the objects themselves to track if they're already connected.
     if (!(firestore as any)._emulator) {
       try {
         connectFirestoreEmulator(firestore, 'localhost', 8080);
         (firestore as any)._emulator = true;
+        console.log('[Firebase Client] Połączono z emulatorem Firestore na localhost:8080');
       } catch (e) {
-        // Emulator connection failed - will use production Firebase
+        console.warn('[Firebase Client] Błąd połączenia z emulatorem Firestore:', e);
       }
     }
     if (!(auth as any)._emulator) {
         try {
             connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
             (auth as any)._emulator = true;
+            console.log('[Firebase Client] Połączono z emulatorem Auth na localhost:9099');
         } catch (e) {
-            // Emulator connection failed - will use production Firebase
+            console.warn('[Firebase Client] Błąd połączenia z emulatorem Auth:', e);
         }
     }
   }

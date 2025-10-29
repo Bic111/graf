@@ -1,10 +1,50 @@
 /**
  * Testy dla actions.ts — Etap 5: Mapowanie limitów per pracownik
  */
-import { Employee, EmploymentTypeLimit, EmployeeWithLimits } from '@/lib/types';
+import { Employee, EmploymentTypeLimit, EmployeeWithLimits, ScheduleParameters, ValidationConfig, AIGuideline, AIObjectives, Schedule, AIInputV2 } from '@/lib/types';
+import { generateScheduleAction } from '@/lib/actions';
+import { getEmploymentLimits } from '@/lib/data';
+import { loadGuidelines } from '@/lib/ai-guidelines';
+import { runScheduleWorkflowChain } from '@/lib/workflows/schedule-workflow-chain';
+import { buildAIInputV2 } from '@/lib/ai-input-builder';
 
-// Importuj funkcję (będzie potrzebna refactor actions.ts, aby ją exportować)
-// Na razie testujemy logikę oddzielnie
+// Mockowanie zależności
+jest.mock('@/lib/data', () => ({
+  getEmploymentLimits: jest.fn(),
+}));
+
+jest.mock('@/lib/ai-guidelines', () => ({
+  loadGuidelines: jest.fn(),
+}));
+
+jest.mock('@/lib/workflows/schedule-workflow-chain', () => ({
+  runScheduleWorkflowChain: jest.fn(),
+}));
+
+jest.mock('@/lib/ai-input-builder', () => ({
+  buildAIInputV2: jest.fn(),
+  convertAIOutputV2ToSchedule: jest.fn((aiOutput) => {
+    // Prosta konwersja dla mocka
+    const converted: Record<string, Record<string, any>> = {};
+    Object.entries(aiOutput).forEach(([day, shifts]) => {
+      const dailySchedule: Record<string, any> = {};
+      Object.entries(shifts as Record<string, any>).forEach(([shiftName, assignments]) => {
+        if (Array.isArray(assignments)) {
+          const employeeIds = assignments
+            .filter((a: any) => a.assignedEmployeeId)
+            .map((a: any) => a.assignedEmployeeId);
+          dailySchedule[shiftName] = {
+            name: shiftName,
+            assignedEmployeeIds: employeeIds,
+          };
+        }
+      });
+      converted[day] = dailySchedule;
+    });
+    return converted;
+  }),
+}));
+
 
 describe('mapEmploymentLimitsToEmployees', () => {
   // Implementacja funkcji do testowania (jest w actions.ts)
@@ -13,17 +53,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
     limits: EmploymentTypeLimit[]
   ): EmployeeWithLimits[] => {
     return employees.map(emp => {
-      let etatNum: number;
-      if (emp.etat === 'Pełen') {
-        etatNum = 1;
-      } else if (emp.etat === '0,75') {
-        etatNum = 0.75;
-      } else {
-        etatNum = parseFloat(emp.etat.replace(',', '.'));
-        if (isNaN(etatNum)) {
-          etatNum = 1;
-        }
-      }
+      const etatNum = emp.etat; // The type is now number
 
       const limit = limits.find(l => l.etat === etatNum);
 
@@ -47,8 +77,9 @@ describe('mapEmploymentLimitsToEmployees', () => {
         lastName: 'Kowalski',
         role: 'Kierownik',
         status: 'Aktywny',
-        etat: 'Pełen',
-      } as Employee,
+        etat: 1,
+        skills: [],
+      },
     ];
 
     const limits: EmploymentTypeLimit[] = [
@@ -59,7 +90,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
         weeklyMax: 40,
         monthlyMax: 160,
         quarterlyMax: 480,
-      } as EmploymentTypeLimit,
+      },
     ];
 
     const result = mapEmploymentLimitsToEmployees(employees, limits);
@@ -81,8 +112,9 @@ describe('mapEmploymentLimitsToEmployees', () => {
         lastName: 'Nowak',
         role: 'Kasjer',
         status: 'Aktywny',
-        etat: '0,75',
-      } as Employee,
+        etat: 0.75,
+        skills: [],
+      },
     ];
 
     const limits: EmploymentTypeLimit[] = [
@@ -93,7 +125,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
         weeklyMax: 30,
         monthlyMax: 120,
         quarterlyMax: 360,
-      } as EmploymentTypeLimit,
+      },
     ];
 
     const result = mapEmploymentLimitsToEmployees(employees, limits);
@@ -113,10 +145,11 @@ describe('mapEmploymentLimitsToEmployees', () => {
         id: 'emp3',
         firstName: 'Piotr',
         lastName: 'Lewandowski',
-        role: 'Pracownik sklepu',
+        role: 'Kasjer', // Zmieniono rolę na zgodną z typem
         status: 'Aktywny',
-        etat: 'Pełen',
-      } as Employee,
+        etat: 1,
+        skills: [],
+      },
     ];
 
     const limits: EmploymentTypeLimit[] = []; // Brak limitów!
@@ -136,16 +169,18 @@ describe('mapEmploymentLimitsToEmployees', () => {
         lastName: 'Kowalski',
         role: 'Kierownik',
         status: 'Aktywny',
-        etat: 'Pełen',
-      } as Employee,
+        etat: 1,
+        skills: [],
+      },
       {
         id: 'emp2',
         firstName: 'Anna',
         lastName: 'Nowak',
         role: 'Kasjer',
         status: 'Aktywny',
-        etat: '0,75',
-      } as Employee,
+        etat: 0.75,
+        skills: [],
+      },
     ];
 
     const limits: EmploymentTypeLimit[] = [
@@ -156,7 +191,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
         weeklyMax: 40,
         monthlyMax: 160,
         quarterlyMax: 480,
-      } as EmploymentTypeLimit,
+      },
       {
         id: 'limit2',
         etat: 0.75,
@@ -164,7 +199,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
         weeklyMax: 30,
         monthlyMax: 120,
         quarterlyMax: 360,
-      } as EmploymentTypeLimit,
+      },
     ];
 
     const result = mapEmploymentLimitsToEmployees(employees, limits);
@@ -182,8 +217,9 @@ describe('mapEmploymentLimitsToEmployees', () => {
         lastName: 'Zając',
         role: 'Kasjer',
         status: 'Aktywny',
-        etat: '1',
-      } as Employee,
+        etat: 1,
+        skills: [],
+      },
     ];
 
     const limits: EmploymentTypeLimit[] = [
@@ -194,7 +230,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
         weeklyMax: 40,
         monthlyMax: 160,
         quarterlyMax: 480,
-      } as EmploymentTypeLimit,
+      },
     ];
 
     const result = mapEmploymentLimitsToEmployees(employees, limits);
@@ -290,6 +326,7 @@ describe('convertAIOutputV2ToSchedule', () => {
       '3': {
         morning: { assignedEmployeeIds: ['emp1', 'emp2'] },
         middle: { assignedEmployeeIds: [] },
+        afternoon: { assignedEmployeeIds: [] },
       },
     };
 
@@ -329,7 +366,8 @@ describe('buildAIInputV2', () => {
     validationConfig: any,
     objectives: any,
     month: number,
-    year: number
+    year: number,
+    aiGuidelines: AIGuideline[]
   ) => {
     // Implementacja na potrzeby testów
     const daysInMonth = new Date(year, month, 0).getDate();
@@ -363,7 +401,7 @@ describe('buildAIInputV2', () => {
         id: emp.id,
         name: `${emp.firstName} ${emp.lastName}`,
         role: emp.role,
-        fte: emp.etat === 'Pełen' ? 1 : emp.etat === '0,75' ? 0.75 : 1,
+        fte: emp.etat === 1 ? 1 : emp.etat === 0.75 ? 0.75 : 1,
         status: emp.status,
         limits: emp.limits,
       })),
@@ -377,11 +415,11 @@ describe('buildAIInputV2', () => {
           sundayWorkChecksEnabled: validationConfig?.enableSundayWorkChecks !== false,
         },
       },
-      guidelines: [],
+      guidelines: aiGuidelines.map(g => g.text),
       objectives: objectives || {
         perEmployeeTarget: true,
         minimizeDeviation: true,
-        balanceStrategy: 'prefer_fte_1_first',
+        balanceStrategy: 'prefer_full_time_first', // Poprawiona wartość
       },
     };
   };
@@ -394,7 +432,7 @@ describe('buildAIInputV2', () => {
         lastName: 'Kowalski',
         role: 'Kierownik',
         status: 'Aktywny',
-        etat: 'Pełen',
+        etat: 1,
         skills: [],
         limits: {
           dailyMax: 10,
@@ -405,7 +443,8 @@ describe('buildAIInputV2', () => {
       },
     ];
 
-    const scheduleParameters = {
+    const scheduleParameters: ScheduleParameters = {
+      id: 'default',
       monday: {
         rows: [
           {
@@ -417,22 +456,30 @@ describe('buildAIInputV2', () => {
           },
         ],
       },
+      tuesday: { rows: [] },
+      wednesday: { rows: [] },
+      thursday: { rows: [] },
+      friday: { rows: [] },
+      saturday: { rows: [] },
+      sunday: { rows: [] },
     };
 
-    const absences = [];
+    const absences: any[] = [];
     const holidays = ['2025-01-01'];
     const validationConfig = { minRestBetweenShifts: 11 };
-    const objectives = { perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_fte_1_first' };
+    const objectives: AIObjectives = { perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_full_time_first' };
+    const aiGuidelines: AIGuideline[] = [{ id: 'g1', text: 'Test guideline', priority: 'wysoki', isBuiltIn: false }];
 
-    const result = buildAIInputV2(employees, scheduleParameters, absences, holidays, validationConfig, objectives, 10, 2025);
+    const result = buildAIInputV2(employees, scheduleParameters, absences, holidays, validationConfig, objectives, 10, 2025, aiGuidelines);
 
     expect(result.schemaVersion).toBe('2.0.0');
     expect(result.context.month).toBe(10);
     expect(result.context.year).toBe(2025);
     expect(result.context.holidays).toContain('2025-01-01');
     expect(result.employees).toHaveLength(1);
-    expect(result.employees[0].fte).toBe(1);
+    expect(result.employees[0].fte).toBe(1); // Poprawiony dostęp
     expect(result.shiftModel.days.monday.rows).toHaveLength(1);
+    expect(result.guidelines).toEqual(['Test guideline']);
   });
 
   it('powinien konwertować etat na FTE', () => {
@@ -443,15 +490,27 @@ describe('buildAIInputV2', () => {
         lastName: 'Nowak',
         role: 'Kasjer',
         status: 'Aktywny',
-        etat: '0,75',
+        etat: 0.75,
         skills: [],
         limits: { dailyMax: 8, weeklyMax: 30, monthlyTarget: 120, quarterlyMax: 360 },
       },
     ];
 
-    const result = buildAIInputV2(employees, {}, [], [], {}, {}, 10, 2025);
+    const scheduleParameters: ScheduleParameters = {
+      id: 'default',
+      monday: { rows: [] },
+      tuesday: { rows: [] },
+      wednesday: { rows: [] },
+      thursday: { rows: [] },
+      friday: { rows: [] },
+      saturday: { rows: [] },
+      sunday: { rows: [] },
+    };
 
-    expect(result.employees[0].fte).toBe(0.75);
+    const result = buildAIInputV2(employees, scheduleParameters, [], [], {}, {}, 10, 2025, []);
+
+    expect(result.employees).toHaveLength(1);
+    expect(result.employees[0].fte).toBe(0.75); // Poprawiony dostęp
   });
 
   it('powinien obsługiwać absences', () => {
@@ -459,9 +518,209 @@ describe('buildAIInputV2', () => {
       { employeeId: 'emp1', start: '2025-10-12', end: '2025-10-15', type: 'leave' as const },
     ];
 
-    const result = buildAIInputV2([], {}, absences, [], {}, {}, 10, 2025);
+    const scheduleParameters: ScheduleParameters = {
+      id: 'default',
+      monday: { rows: [] },
+      tuesday: { rows: [] },
+      wednesday: { rows: [] },
+      thursday: { rows: [] },
+      friday: { rows: [] },
+      saturday: { rows: [] },
+      sunday: { rows: [] },
+    };
+
+    const result = buildAIInputV2([], scheduleParameters, absences, [], {}, {}, 10, 2025, []);
 
     expect(result.absences).toHaveLength(1);
-    expect(result.absences[0].type).toBe('leave');
+    expect(result.absences[0].type).toBe('leave'); // Poprawiony dostęp
+  });
+});
+
+describe('generateScheduleAction', () => {
+  beforeEach(() => {
+    // Resetuj mocki przed każdym testem
+    (getEmploymentLimits as jest.Mock).mockReset();
+    (loadGuidelines as jest.Mock).mockReset();
+    (runScheduleWorkflowChain as jest.Mock).mockReset();
+    (buildAIInputV2 as jest.Mock).mockReset();
+  });
+
+  it('powinien wywołać funkcje pobierające konfigurację z Firestore i uruchomić workflow AI', async () => {
+    // Mockowane dane
+    const mockEmployees: Employee[] = [{ id: 'emp1', firstName: 'Jan', lastName: 'Kowalski', role: 'Kasjer', status: 'Aktywny', etat: 1, skills: [] }];
+    const mockScheduleParams: ScheduleParameters = {
+      id: 'default',
+      monday: {
+        rows: [{ id: 'r1', type: 'default', morning: { start: '08:00', end: '16:00', count: 1 }, middle: { start: '16:00', end: '00:00', count: 1 }, afternoon: { start: '00:00', end: '08:00', count: 0 } }]
+      },
+      tuesday: { rows: [] },
+      wednesday: { rows: [] },
+      thursday: { rows: [] },
+      friday: { rows: [] },
+      saturday: { rows: [] },
+      sunday: { rows: [] },
+    };
+    const mockValidationConfig: ValidationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: true, enableSundayWorkChecks: true };
+    const mockEmploymentLimits: EmploymentTypeLimit[] = [{ id: 'l1', etat: 1, dailyMax: 10, weeklyMax: 40, monthlyMax: 160, quarterlyMax: 480 }];
+    const mockAIGuidelines: AIGuideline[] = [{ id: 'g1', text: 'Test guideline', priority: 'wysoki', isBuiltIn: false }];
+    const mockAIInputV2: AIInputV2 = {
+      schemaVersion: '2.0.0',
+      context: { month: 10, year: 2025, daysInMonth: 31, holidays: [] },
+      employees: [{ id: 'emp1', name: 'Jan Kowalski', role: 'Kasjer', fte: 1, status: 'Aktywny', limits: { dailyMax: 10, weeklyMax: 40, monthlyTarget: 160, quarterlyMax: 480 } }],
+      absences: [],
+      shiftModel: { days: {}, rules: { restBetweenShiftsHours: 11, weeklyHoursMaxGlobal: 48, dailyHoursMaxGlobal: 10, sundayWorkChecksEnabled: true } },
+      guidelines: ['Test guideline'],
+      objectives: { perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_full_time_first' },
+    };
+    const mockGeneratedSchedule: Schedule = {
+      '1': {
+        morning: { name: 'morning', assignedEmployeeIds: ['emp1'] },
+        middle: { name: 'middle', assignedEmployeeIds: [] },
+        afternoon: { name: 'afternoon', assignedEmployeeIds: [] },
+      },
+    };
+
+    // Ustawienie wartości zwracanych przez mocki
+    (getEmploymentLimits as jest.Mock).mockResolvedValue(mockEmploymentLimits);
+    (loadGuidelines as jest.Mock).mockResolvedValue(mockAIGuidelines);
+    (buildAIInputV2 as jest.Mock).mockReturnValue(mockAIInputV2);
+    (runScheduleWorkflowChain as jest.Mock).mockResolvedValue({
+      schedule: mockGeneratedSchedule,
+      validationResult: { isValid: true, criticalErrors: [], warnings: [] },
+      stats: { iterationCount: 1, autoFixApplied: false, autoFixedErrorCount: 0, finalErrorCount: 0 },
+      suggestions: null,
+    });
+
+    // Przygotowanie FormData
+    const formData = new FormData();
+    formData.append('employeeData', JSON.stringify(mockEmployees));
+    formData.append('scheduleParams', JSON.stringify(mockScheduleParams));
+    formData.append('leaveRequests', '[]');
+    formData.append('sickLeave', '[]');
+    formData.append('month', '10');
+    formData.append('year', '2025');
+    formData.append('objectives', JSON.stringify({ perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_full_time_first' }));
+
+    // Wywołanie akcji
+    const result = await generateScheduleAction({}, formData);
+
+    // Asercje
+    expect(getEmploymentLimits).toHaveBeenCalledTimes(1);
+    expect(loadGuidelines).toHaveBeenCalledTimes(1);
+    expect(buildAIInputV2).toHaveBeenCalledTimes(1);
+    expect(buildAIInputV2).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'emp1',
+          limits: expect.objectContaining({ monthlyTarget: 160 }),
+        }),
+      ]),
+      mockScheduleParams,
+      [], // absencesForAI
+      expect.arrayContaining(['2025-01-01']), // publicHolidayDates
+      {}, // validationConfig - pusty obiekt, bo tak jest przekazywany w actions.ts
+      expect.objectContaining({ perEmployeeTarget: true }), // objectives
+      10, // month
+      2025, // year
+      mockAIGuidelines
+    );
+    expect(runScheduleWorkflowChain).toHaveBeenCalledTimes(1);
+    expect(runScheduleWorkflowChain).toHaveBeenCalledWith(
+      expect.objectContaining({
+        aiInputV2: JSON.stringify(mockAIInputV2),
+        employees: expect.arrayContaining([
+          expect.objectContaining({
+            id: 'emp1',
+            limits: expect.objectContaining({ monthlyTarget: 160 }),
+          }),
+        ]),
+      }),
+      {}, // validationConfig - pusty obiekt
+      mockScheduleParams,
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'emp1',
+          limits: expect.objectContaining({ monthlyTarget: 160 }),
+        }),
+      ]),
+      10,
+      2025,
+      mockEmploymentLimits,
+      3
+    );
+
+    expect(result.schedule).toEqual(JSON.stringify(mockGeneratedSchedule));
+    expect(result.error).toBeNull();
+    expect(result.suggestions).toBeNull();
+    expect(result.generatedMonth).toBe('10');
+    expect(result.generatedYear).toBe('2025');
+    expect(result.autoFixApplied).toBe(false);
+    expect(result.fixes).toEqual([]);
+  });
+
+  it('powinien zwrócić błąd, jeśli brakuje danych pracowników', async () => {
+    const formData = new FormData();
+    formData.append('scheduleParams', JSON.stringify({}));
+    formData.append('month', '10');
+    formData.append('year', '2025');
+
+    const result = await generateScheduleAction({}, formData);
+    expect(result.error).toBe("Brak danych pracowników, parametrów grafiku, miesiąca lub roku.");
+    expect(result.schedule).toBeNull();
+  });
+
+  it('powinien zwrócić błąd, jeśli lista pracowników jest pusta', async () => {
+    const formData = new FormData();
+    formData.append('employeeData', '[]');
+    formData.append('scheduleParams', JSON.stringify({}));
+    formData.append('month', '10');
+    formData.append('year', '2025');
+
+    const result = await generateScheduleAction({}, formData);
+    expect(result.error).toBe("Brak zdefiniowanych pracowników. Dodaj pracowników przed generowaniem grafiku.");
+    expect(result.schedule).toBeNull();
+  });
+
+  it('powinien zwrócić błąd, jeśli AI nie wygeneruje grafiku', async () => {
+    const mockEmployees: Employee[] = [{ id: 'emp1', firstName: 'Jan', lastName: 'Kowalski', role: 'Kasjer', status: 'Aktywny', etat: 1, skills: [] }];
+    const mockScheduleParams: ScheduleParameters = {
+      id: 'default',
+      monday: {
+        rows: [{ id: 'r1', type: 'default', morning: { start: '08:00', end: '16:00', count: 1 }, middle: { start: '16:00', end: '00:00', count: 1 }, afternoon: { start: '00:00', end: '08:00', count: 0 } }]
+      },
+      tuesday: { rows: [] },
+      wednesday: { rows: [] },
+      thursday: { rows: [] },
+      friday: { rows: [] },
+      saturday: { rows: [] },
+      sunday: { rows: [] },
+    };
+    const mockValidationConfig: ValidationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: true, enableSundayWorkChecks: true };
+    const mockEmploymentLimits: EmploymentTypeLimit[] = [{ id: 'l1', etat: 1, dailyMax: 10, weeklyMax: 40, monthlyMax: 160, quarterlyMax: 480 }];
+    const mockAIGuidelines: AIGuideline[] = [{ id: 'g1', text: 'Test guideline', priority: 'wysoki', isBuiltIn: false }];
+
+    (getEmploymentLimits as jest.Mock).mockResolvedValue(mockEmploymentLimits);
+    (loadGuidelines as jest.Mock).mockResolvedValue(mockAIGuidelines);
+    (buildAIInputV2 as jest.Mock).mockReturnValue({}); // Zwróć pusty obiekt, aby symulować błąd
+    (runScheduleWorkflowChain as jest.Mock).mockResolvedValue({
+      schedule: null,
+      validationResult: null,
+      stats: { iterationCount: 1, autoFixApplied: false, autoFixedErrorCount: 0, finalErrorCount: 0, error: 'AI nie wygenerowało grafiku' },
+      suggestions: null,
+    });
+
+    const formData = new FormData();
+    formData.append('employeeData', JSON.stringify(mockEmployees));
+    formData.append('scheduleParams', JSON.stringify(mockScheduleParams));
+    formData.append('leaveRequests', '[]');
+    formData.append('sickLeave', '[]');
+    formData.append('month', '10');
+    formData.append('year', '2025');
+    formData.append('objectives', JSON.stringify({ perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_full_time_first' }));
+
+    const result = await generateScheduleAction({}, formData);
+
+    expect(result.error).toBe("AI nie wygenerowało grafiku");
+    expect(result.schedule).toBeNull();
   });
 });

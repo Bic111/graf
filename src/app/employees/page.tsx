@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
+import { convertEtatToNumber, convertNumberToEtat } from '@/lib/utils';
 import type { Employee, LeaveRequest, SickLeave } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from '@/components/ui/skeleton';
@@ -96,13 +97,19 @@ export default function EmployeesPage() {
 
     const handleAddNew = () => {
         setEditingEmployee(null);
-        employeeForm.reset({ firstName: "", lastName: "", role: "Pracownik sklepu", status: "Aktywny", etat: "Pełen" });
+        employeeForm.reset({ firstName: "", lastName: "", role: "Kasjer", status: "Aktywny", etat: "Pełen" });
         setIsSheetOpen(true);
     };
 
     const handleEdit = (employee: Employee) => {
         setEditingEmployee(employee);
-        employeeForm.reset(employee);
+        employeeForm.reset({
+            firstName: employee.firstName,
+            lastName: employee.lastName,
+            role: employee.role,
+            status: employee.status,
+            etat: convertNumberToEtat(employee.etat),
+        });
         setIsSheetOpen(true);
     };
 
@@ -128,7 +135,7 @@ export default function EmployeesPage() {
         if (!firestore || !employeesCollection) return;
         if (editingEmployee) {
             const docRef = doc(firestore, 'employees', editingEmployee.id);
-            updateDocumentNonBlocking(docRef, values);
+            updateDocumentNonBlocking(docRef, { ...values, etat: convertEtatToNumber(values.etat) });
             toast({
                 title: "Pracownik zaktualizowany",
                 description: "Dane pracownika zostały pomyślnie zaktualizowane.",
@@ -136,6 +143,7 @@ export default function EmployeesPage() {
         } else {
             const newEmployee = {
                 ...values,
+                etat: convertEtatToNumber(values.etat), // Konwersja na number
                 skills: []
             };
             addDocumentNonBlocking(employeesCollection, newEmployee);

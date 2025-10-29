@@ -1,91 +1,123 @@
 import type { AIGuideline } from './types';
+import { db } from '@/firebase/admin';
 
-export const BUILTIN_GUIDELINES: AIGuideline[] = [
+const GUIDELINES_COLLECTION = 'ai_guidelines';
+const AI_CONFIG_DOC = 'ai_config';
+
+export const BUILTIN_GUIDELINES: Omit<AIGuideline, 'id'>[] = [
   {
-    id: 'builtin-night-shift-rest',
     text: 'ZASADA NOCNYCH ZMIAN: Jeśli pracownik kończy zmianę między 00:00-06:00 (noc z dnia X na dzień X+1), MUSI mieć wolne w dniu X+1 i może wrócić do pracy najwcześniej w dniu X+2. Przykład: Zmiana niedziela 23:00 - poniedziałek 02:00 → wolne w poniedziałek, praca od wtorku.',
     priority: 'wysoki',
     isBuiltIn: true,
   },
   {
-    id: 'builtin-shift-leader-roles',
     text: 'PROWADZĄCY ZMIANĘ: Na każdej zmianie wymagany jest Prowadzący zmianę. Tylko pracownicy z rolą Kierownik, Z-ca kierownika lub SSK mogą pełnić tę funkcję.',
     priority: 'wysoki',
     isBuiltIn: true,
   },
   {
-    id: 'builtin-leave-respect',
     text: 'URLOPY I ZWOLNIENIA: Nigdy nie przypisuj pracowników do zmian w dniach, w których są na urlopie lub zwolnieniu lekarskim. Sprawdzaj dostępność przed przypisaniem.',
     priority: 'wysoki',
     isBuiltIn: true,
   },
 ];
 
-const STORAGE_KEY = 'ai_guidelines_v2';
+/**
+ * Inicjalizuje wbudowane zasady w Firestore, jeśli jeszcze nie istnieją.
+ */
+export async function initializeBuiltinGuidelines() {
+  const guidelinesCollection = db.collection(GUIDELINES_COLLECTION);
+  const querySnapshot = await guidelinesCollection.where('isBuiltIn', '==', true).get();
+  const existingBuiltinTexts = new Set(querySnapshot.docs.map(d => d.data().text));
 
-export function loadGuidelines(): AIGuideline[] {
-  if (typeof window === 'undefined') return BUILTIN_GUIDELINES;
+  const batch = db.batch();
+  let hasNewGuidelines = false;
 
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) {
-      // Initialize with builtins
-      saveGuidelines(BUILTIN_GUIDELINES);
-      return BUILTIN_GUIDELINES;
+  BUILTIN_GUIDELINES.forEach(guideline => {
+    if (!existingBuiltinTexts.has(guideline.text)) {
+      const newDocRef = guidelinesCollection.doc();
+      batch.set(newDocRef, guideline);
+      hasNewGuidelines = true;
     }
-    const parsed = JSON.parse(stored) as AIGuideline[];
-    // Ensure builtins are always present
-    const builtinIds = new Set(BUILTIN_GUIDELINES.map(g => g.id));
-    const hasAllBuiltins = BUILTIN_GUIDELINES.every(bg => parsed.some(p => p.id === bg.id));
-    if (!hasAllBuiltins) {
-      // Merge builtins with user guidelines
-      const userGuides = parsed.filter(p => !p.isBuiltIn);
-      const merged = [...BUILTIN_GUIDELINES, ...userGuides];
-      saveGuidelines(merged);
-      return merged;
-    }
-    return parsed;
-  } catch {
-    return BUILTIN_GUIDELINES;
+  });
+
+  if (hasNewGuidelines) {
+    await batch.commit();
   }
 }
 
-export function saveGuidelines(guidelines: AIGuideline[]): void {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(guidelines));
+/**
+ * Ładuje wszystkie zasady (wbudowane i użytkownika) z Firestore.
+ */
+export async function loadGuidelines(): Promise<AIGuideline[]> {
+  await initializeBuiltinGuidelines(); // Upewnij się, że wbudowane zasady istnieją
+  const guidelinesCollection = db.collection(GUIDELINES_COLLECTION);
+  const querySnapshot = await guidelinesCollection.get();
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as AIGuideline));
 }
 
-export function addGuideline(text: string, priority: 'wysoki' | 'sredni' | 'niski'): AIGuideline {
-  const guideline: AIGuideline = {
-    id: `user-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+/**
+ * Zapisuje klucz API Gemini w Firestore.
+ */
+export async function saveApiKey(apiKey: string) {
+    const configRef = db.collection('config').doc(AI_CONFIG_DOC);
+    await configRef.set({ apiKey }, { merge: true });
+}
+
+/**
+ * Ładuje klucz API Gemini z Firestore.
+ */
+export async function loadApiKey(): Promise<string | null> {
+    const configRef = db.collection('config').doc(AI_CONFIG_DOC);
+    const docSnap = await configRef.get();
+    if (docSnap.exists) {
+        const data = docSnap.data();
+        return data?.apiKey || null;
+    }
+    return null;
+}
+
+
+/**
+ * Dodaje nową zasadę użytkownika do Firestore.
+ */
+export async function addGuideline(text: string, priority: 'wysoki' | 'sredni' | 'niski'): Promise<AIGuideline> {
+  const newGuideline: Omit<AIGuideline, 'id'> = {
     text,
     priority,
     isBuiltIn: false,
   };
-  const current = loadGuidelines();
-  saveGuidelines([...current, guideline]);
-  return guideline;
+  const guidelinesCollection = db.collection(GUIDELINES_COLLECTION);
+  const newDocRef = guidelinesCollection.doc();
+  await newDocRef.set(newGuideline);
+  return { id: newDocRef.id, ...newGuideline };
 }
 
-export function deleteGuideline(id: string): void {
-  const current = loadGuidelines();
-  const builtin = BUILTIN_GUIDELINES.find(g => g.id === id);
-  if (builtin) {
-    throw new Error('Nie można usunąć wbudowanej zasady. Edytuj tekst jeśli potrzebujesz zmian.');
+/**
+ * Usuwa zasadę użytkownika z Firestore.
+ */
+export async function deleteGuideline(id: string): Promise<void> {
+  const guidelineRef = db.collection(GUIDELINES_COLLECTION).doc(id);
+  const docSnap = await guidelineRef.get();
+  if (docSnap.exists && docSnap.data()?.isBuiltIn) {
+    throw new Error('Nie można usunąć wbudowanej zasady.');
   }
-  saveGuidelines(current.filter(g => g.id !== id));
+  await guidelineRef.delete();
 }
 
-export function updateGuideline(id: string, text: string, priority: 'wysoki' | 'sredni' | 'niski'): void {
-  const current = loadGuidelines();
-  const updated = current.map(g =>
-    g.id === id ? { ...g, text, priority } : g
-  );
-  saveGuidelines(updated);
+/**
+ * Aktualizuje istniejącą zasadę w Firestore.
+ */
+export async function updateGuideline(id: string, text: string, priority: 'wysoki' | 'sredni' | 'niski'): Promise<void> {
+  const guidelineRef = db.collection(GUIDELINES_COLLECTION).doc(id);
+  await guidelineRef.set({ text, priority }, { merge: true });
 }
 
-export function getGuidelinesAsPrompt(): string {
-  const guidelines = loadGuidelines();
+/**
+ * Formatuje zasady jako tekstowy prompt dla AI.
+ */
+export async function getGuidelinesAsPrompt(): Promise<string> {
+  const guidelines = await loadGuidelines();
 
   const groupedByPriority = {
     wysoki: guidelines.filter(g => g.priority === 'wysoki'),

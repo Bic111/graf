@@ -9,9 +9,6 @@ export interface ValidationRule {
 }
 
 export interface ValidationConfig {
-  dailyHoursMax: number;
-  weeklyHoursMax: number;
-  monthlyHoursMax: number;
   restBetweenShifts: number;
   weeklyRestPeriod: number;
   enableOvertimeWarnings: boolean;

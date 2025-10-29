@@ -1,6 +1,7 @@
 import { logger } from '@/lib/logger'
 import {
   Employee,
+  EmploymentTypeLimit,
   LeaveRequest,
   Schedule,
   ScheduleParameters,
@@ -8,6 +9,7 @@ import {
   SickLeave,
 } from '../types';
 import { ValidationConfig, ValidationResult, ValidationRule } from './types';
+import { convertEtatToNumber } from '../utils';
 import { isWithinInterval, parseISO, startOfDay, differenceInHours, getDay, addDays, getISOWeek, differenceInMinutes } from 'date-fns';
 
 // Helper to convert various date formats to a Date object
@@ -64,6 +66,25 @@ function getShiftEmployeeIds(shift: any): string[] {
   return [];
 }
 
+/**
+ * Główna funkcja walidacji grafiku.
+ * 
+ * Zmiany do zaimplementowania:
+ * 1. Sygnatura funkcji została już zaktualizowana, aby przyjmować employmentLimits jako parametr
+ * 2. Upewnij się, że wszystkie wywołania tej funkcji przekazują employmentLimits
+ * 3. Sprawdź, czy wszystkie funkcje pomocnicze również otrzymują employmentLimits, jeśli tego potrzebują
+ * 
+ * @param schedule - Grafik do walidacji
+ * @param employees - Lista pracowników
+ * @param leaveRequests - Lista wniosków urlopowych
+ * @param sickLeave - Lista zwolnień lekarskich
+ * @param config - Konfiguracja walidacji (ValidationConfig)
+ * @param scheduleParams - Parametry zmian
+ * @param employmentLimits - Limity zatrudnienia (EmploymentTypeLimit[])
+ * @param month - Miesiąc (1-12)
+ * @param year - Rok
+ * @returns ValidationResult - Wynik walidacji
+ */
 export function validateSchedule(
   schedule: Schedule,
   employees: Employee[],
@@ -71,14 +92,13 @@ export function validateSchedule(
   sickLeave: SickLeave[],
   config: ValidationConfig,
   scheduleParams: ScheduleParameters,
+  employmentLimits: EmploymentTypeLimit[], // NOWY PARAMETR
   month: number,
   year: number
 ): ValidationResult {
-  logger.debug('Validating schedule...');
-
   const leaveConflictErrors = detectLeaveConflicts(schedule, leaveRequests, sickLeave, month, year);
   const restPeriodErrors = checkRestPeriods(schedule, employees, scheduleParams, config, month, year);
-  const hourErrors = calculateHours(schedule, employees, scheduleParams, config, month, year);
+  const hourErrors = calculateHours(schedule, employees, scheduleParams, config, employmentLimits, month, year);
   const sundayErrors = checkSundayWork(schedule, config, month, year);
   const holidayErrors = checkHolidayWork(schedule, config, month, year);
   const nightShiftErrors = checkNightShiftRule(schedule, employees, scheduleParams, month, year);
@@ -98,6 +118,11 @@ export function validateSchedule(
   return result;
 }
 
+/**
+ * Wykrywa konflikty między zaplanowanymi zmianami a urlopami/zwolnieniami lekarskimi.
+ * 
+ * Ta funkcja nie wymaga zmian dotyczących employmentLimits.
+ */
 function detectLeaveConflicts(
   schedule: Schedule,
   leaveRequests: LeaveRequest[],
@@ -151,6 +176,11 @@ function detectLeaveConflicts(
   return errors;
 }
 
+/**
+ * Sprawdza przestrzeganie wymaganego odpoczynku między zmianami.
+ * 
+ * Ta funkcja nie wymaga zmian dotyczących employmentLimits.
+ */
 function checkRestPeriods(
   schedule: Schedule,
   employees: Employee[],
@@ -217,17 +247,43 @@ function checkRestPeriods(
   return errors;
 }
 
+/**
+ * Oblicza i sprawdza limity godzin pracy dla każdego pracownika.
+ * 
+ * Zmiany do zaimplementowania:
+ * 1. Funkcja została już zaktualizowana, aby przyjmować employmentLimits jako parametr
+ * 2. Upewnij się, że wywołania tej funkcji przekazują employmentLimits
+ * 3. Sprawdź, czy logika pobierania limitów dla pracownika jest poprawna
+ * 
+ * @param schedule - Grafik do walidacji
+ * @param employees - Lista pracowników
+ * @param scheduleParams - Parametry zmian
+ * @param config - Konfiguracja walidacji (ValidationConfig)
+ * @param employmentLimits - Limity zatrudnienia (EmploymentTypeLimit[])
+ * @param month - Miesiąc (1-12)
+ * @param year - Rok
+ * @returns ValidationRule[] - Lista błędów walidacji
+ */
 function calculateHours(
   schedule: Schedule,
   employees: Employee[],
   scheduleParams: ScheduleParameters,
   config: ValidationConfig,
+  employmentLimits: EmploymentTypeLimit[], // NOWY PARAMETR
   month: number,
   year: number
 ): ValidationRule[] {
   const errors: ValidationRule[] = [];
 
   for (const employee of employees) {
+    // Znajdź odpowiedni limit dla pracownika na podstawie etatu
+    const employeeLimit = employmentLimits.find(l => l.etat === convertEtatToNumber(employee.etat));
+
+    if (!employeeLimit) {
+      console.warn(`Brak limitów dla etatu ${employee.etat} dla pracownika ${employee.id}`);
+      continue; // Pomiń walidację jeśli brak limitów
+    }
+
     const dailyHours: { [day: string]: number } = {};
     const weeklyHours: { [week: number]: number } = {};
     let monthlyTotal = 0;
@@ -264,20 +320,20 @@ function calculateHours(
           }
         }
       }
-      if (dailyHours[day] > config.dailyHoursMax) {
+      if (dailyHours[day] > employeeLimit.dailyMax) {
         errors.push({
           id: `daily-hours-${employee.id}-${day}`,
           type: 'hours_exceeded',
           severity: 'warning',
           employeeId: employee.id,
           date: shiftDate,
-          description: `Przekroczono dzienny limit godzin. Zarejestrowano ${dailyHours[day].toFixed(1)}h, limit to ${config.dailyHoursMax}h.`,
+          description: `Przekroczono dzienny limit godzin. Zarejestrowano ${dailyHours[day].toFixed(1)}h, limit to ${employeeLimit.dailyMax}h (etat ${employee.etat}).`,
         });
       }
     }
 
     for (const week in weeklyHours) {
-      if (weeklyHours[week] > config.weeklyHoursMax) {
+      if (weeklyHours[week] > employeeLimit.weeklyMax) {
         const date = new Date(year, month - 1, 1);
         errors.push({
           id: `weekly-hours-${employee.id}-${week}`,
@@ -285,12 +341,12 @@ function calculateHours(
           severity: 'warning',
           employeeId: employee.id,
           date,
-          description: `Przekroczono tygodniowy limit godzin w tygodniu ${week}. Zarejestrowano ${weeklyHours[week].toFixed(1)}h, limit to ${config.weeklyHoursMax}h.`,
+          description: `Przekroczono tygodniowy limit godzin w tygodniu ${week}. Zarejestrowano ${weeklyHours[week].toFixed(1)}h, limit to ${employeeLimit.weeklyMax}h (etat ${employee.etat}).`,
         });
       }
     }
 
-    if (monthlyTotal > config.monthlyHoursMax) {
+    if (monthlyTotal > employeeLimit.monthlyMax) {
       const date = new Date(year, month - 1, 1);
       errors.push({
         id: `monthly-hours-${employee.id}`,
@@ -298,7 +354,7 @@ function calculateHours(
         severity: 'warning',
         employeeId: employee.id,
         date,
-        description: `Przekroczono miesięczny limit godzin. Zarejestrowano ${monthlyTotal.toFixed(1)}h, limit to ${config.monthlyHoursMax}h.`,
+        description: `Przekroczono miesięczny limit godzin. Zarejestrowano ${monthlyTotal.toFixed(1)}h, limit to ${employeeLimit.monthlyMax}h (etat ${employee.etat}).`,
       });
     }
   }
@@ -306,6 +362,11 @@ function calculateHours(
   return errors;
 }
 
+/**
+ * Sprawdza przypisania w niedziele.
+ * 
+ * Ta funkcja nie wymaga zmian dotyczących employmentLimits.
+ */
 function checkSundayWork(
   schedule: Schedule,
   config: ValidationConfig,
@@ -344,6 +405,11 @@ function checkSundayWork(
   return errors;
 }
 
+/**
+ * Sprawdza przypisania w dni świąteczne.
+ * 
+ * Ta funkcja nie wymaga zmian dotyczących employmentLimits.
+ */
 function checkHolidayWork(
   schedule: Schedule,
   config: ValidationConfig,
@@ -402,6 +468,8 @@ function checkHolidayWork(
  * Przykład: Niedziela 23:00 – Poniedziałek 02:00
  * → Poniedziałek musi być wolny
  * → Najwcześniej można pracować we wtorek
+ * 
+ * Ta funkcja nie wymaga zmian dotyczących employmentLimits.
  */
 function checkNightShiftRule(
   schedule: Schedule,
@@ -447,15 +515,17 @@ function checkNightShiftRule(
       const endHour = shift.end.getHours();
       const endDay = shift.end.getDate();
 
+      logger.debug(`Employee ${employee.id}, Shift on day ${shift.day} (${shift.start.toISOString()} - ${shift.end.toISOString()}). End hour: ${endHour}, End day: ${endDay}`);
       // Sprawdzenie: czy zmiana kończy się między 00:00 a 06:00?
       // (czyli przesunęliśmy ją na +1 dzień, a kończy się przed godziną 06:00)
       if (shift.end > shift.start && endDay > shift.day && endHour < 6) {
         // To jest nocna zmiana! Sprawdź czy następny dzień (endDay) jest wolny
         const nextDay = endDay + 1;
+        const daysInCurrentMonth = new Date(year, month, 0).getDate(); // Get actual days in current month
 
         // Jeśli następny dzień > liczba dni w miesiącu, możemy go pominąć
         // (bo dotyczy następnego miesiąca)
-        if (nextDay <= 31) {
+        if (nextDay <= daysInCurrentMonth) { // Use actual days in month
           const nextDayHasShift = schedule[nextDay.toString()] &&
             Object.values(schedule[nextDay.toString()]).some(s =>
               getShiftEmployeeIds(s).includes(employee.id)

@@ -8,7 +8,7 @@ import { optimizeScheduleBalance } from '@/lib/optimization/balance-optimizer';
 import { runScheduleWorkflowChain } from '@/lib/workflows/schedule-workflow-chain';
 import { validateSchedule } from '@/lib/validation/validator';
 import { buildAIInputV2 } from '@/lib/ai-input-builder';
-import type { Schedule, Employee, ScheduleParameters, EmployeeWithLimits } from '@/lib/types';
+import type { Schedule, Employee, ScheduleParameters, EmployeeWithLimits, EmploymentTypeLimit } from '@/lib/types';
 import type { ValidationConfig } from '@/lib/validation/types';
 
 describe('Balance Optimizer E2E Tests', () => {
@@ -20,7 +20,7 @@ describe('Balance Optimizer E2E Tests', () => {
       role: 'Kasjer',
       skills: [],
       status: 'Aktywny',
-      etat: 'Pełen'
+      etat: 1
     },
     {
       id: 'emp2',
@@ -29,7 +29,7 @@ describe('Balance Optimizer E2E Tests', () => {
       role: 'SSK',
       skills: [],
       status: 'Aktywny',
-      etat: '0,75'
+      etat: 0.75
     }
   ];
 
@@ -114,12 +114,10 @@ describe('Balance Optimizer E2E Tests', () => {
   };
 
   const mockValidationConfig: ValidationConfig = {
-    dailyHoursMax: 10,
-    weeklyHoursMax: 40,
-    monthlyHoursMax: 160,
     restBetweenShifts: 11,
-    weeklyRestHours: 35,
-    sundayWorkChecksEnabled: true,
+    weeklyRestPeriod: 35,
+    enableOvertimeWarnings: false,
+    enableSundayWorkChecks: true,
     enableHolidayWorkChecks: false,
     holidays: []
   };
@@ -142,6 +140,23 @@ describe('Balance Optimizer E2E Tests', () => {
         monthlyTarget: 120,
         quarterlyMax: 360
       }
+    }
+  ];
+
+  const mockEmploymentLimits: EmploymentTypeLimit[] = [
+    {
+      etat: 1,
+      dailyMax: 10,
+      weeklyMax: 40,
+      monthlyMax: 160,
+      quarterlyMax: 480
+    },
+    {
+      etat: 0.75,
+      dailyMax: 10,
+      weeklyMax: 30,
+      monthlyMax: 120,
+      quarterlyMax: 360
     }
   ];
 
@@ -209,6 +224,7 @@ describe('Balance Optimizer E2E Tests', () => {
       [],
       mockValidationConfig,
       mockScheduleParameters,
+      mockEmploymentLimits,
       1, // styczeń
       2025
     );
@@ -221,6 +237,7 @@ describe('Balance Optimizer E2E Tests', () => {
       unbalancedSchedule,
       employeesWithLimits,
       mockScheduleParameters,
+      mockEmploymentLimits,
       1, // styczeń
       2025,
       mockValidationConfig,
@@ -241,6 +258,7 @@ describe('Balance Optimizer E2E Tests', () => {
       [],
       mockValidationConfig,
       mockScheduleParameters,
+      mockEmploymentLimits,
       1, // styczeń
       2025
     );
@@ -299,6 +317,7 @@ describe('Balance Optimizer E2E Tests', () => {
       balancedSchedule,
       employeesWithLimits,
       mockScheduleParameters,
+      mockEmploymentLimits,
       1, // styczeń
       2025,
       mockValidationConfig,

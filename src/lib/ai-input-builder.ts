@@ -2,7 +2,7 @@
 // This file is NOT a server action, so exports don't need to be async
 
 import { getDaysInMonth } from "date-fns";
-import type { ScheduleParameters, EmployeeWithLimits, AIObjectives, Schedule, DailySchedule, DailyShiftSettings, ShiftRow, AIInputV2 } from "./types";
+import type { ScheduleParameters, EmployeeWithLimits, AIObjectives, Schedule, DailySchedule, DailyShiftSettings, ShiftRow, AIInputV2, AIGuideline } from "./types";
 
 /**
  * Migruje stare ustawienia zmian (flat structure) do nowego formatu z wierszami
@@ -117,35 +117,21 @@ export function buildAIInputV2(
   validationConfig: any,
   objectives: AIObjectives,
   month: number,
-  year: number
+  year: number,
+  aiGuidelines: AIGuideline[]
 ): AIInputV2 {
   // Przygotuj employees dla AI
-  const aiEmployees = employees.map(emp => {
-    let etatNum: number;
-    if (emp.etat === 'Pełen') {
-      etatNum = 1;
-    } else if (emp.etat === '0,75') {
-      etatNum = 0.75;
-    } else {
-      etatNum = parseFloat(emp.etat.replace(',', '.'));
-      if (isNaN(etatNum)) {
-        etatNum = 1;
-      }
-    }
-
-    return {
-      id: emp.id,
-      name: `${emp.firstName} ${emp.lastName}`,
-      role: emp.role,
-      fte: etatNum,
-      status: emp.status,
-      limits: emp.limits,
-    };
-  });
+  const aiEmployees = employees.map(emp => ({
+    id: emp.id,
+    name: `${emp.firstName} ${emp.lastName}`,
+    role: emp.role,
+    fte: emp.etat, // Używamy bezpośrednio wartości numerycznej
+    status: emp.status,
+    limits: emp.limits,
+  }));
 
   // Przygotuj shift model z pełną strukturą wierszy
   const daysInMonth = getDaysInMonth(new Date(year, month - 1));
-  const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
   const shiftModelDays: Record<string, { rows: ShiftRow[] }> = {};
   Object.entries(scheduleParameters).forEach(([dayName, dailySettings]) => {
@@ -190,11 +176,11 @@ export function buildAIInputV2(
         sundayWorkChecksEnabled: validationRules.enableSundayWorkChecks !== false,
       },
     },
-    guidelines: [], // TODO: Dodać wytyczne z ustawień
+    guidelines: aiGuidelines.map(g => g.text),
     objectives: objectives || {
       perEmployeeTarget: true,
       minimizeDeviation: true,
-      balanceStrategy: 'prefer_fte_1_first',
+      balanceStrategy: 'prefer_full_time_first',
     },
   };
 

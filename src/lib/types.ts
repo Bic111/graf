@@ -5,7 +5,7 @@ export type Employee = {
   role: 'Kierownik' | 'Z-ca kierownika' | 'Kasjer' | 'SSK';
   skills: string[];
   status: 'Aktywny' | 'Na urlopie' | 'Chorobowe';
-  etat: 'Pełen' | '0,75';
+  etat: 1 | 0.75; // Zmieniono z 'Pełen' | '0,75'
   weeklyHours?: number; // Expected hours per week
   monthlyHours?: number; // Expected hours per month
   quarterlyHours?: number; // Expected hours per quarter
@@ -138,15 +138,12 @@ export type PublicHoliday = {
 };
 
 export type ValidationConfig = {
-  id?: string;
-  minRestBetweenShifts?: number; // hours
-  minWeeklyRest?: number; // hours
-  maxDailyHours?: number;
-  maxWeeklyHours?: number;
-  maxMonthlyHours?: number;
-  sundayWorkRestrictions?: boolean;
-  holidayWorkRestrictions?: boolean;
-  [key: string]: any;
+  restBetweenShifts: number;
+  weeklyRestPeriod: number;
+  enableOvertimeWarnings: boolean;
+  enableSundayWorkChecks: boolean;
+  holidays?: Array<{ date: string; workPolicy?: 'closed' | 'open' | 'reduced' }>;
+  enableHolidayWorkChecks?: boolean;
 };
 
 export type EmployeeWithLimits = Employee & {
@@ -161,7 +158,7 @@ export type EmployeeWithLimits = Employee & {
 export type AIObjectives = {
   perEmployeeTarget: boolean;
   minimizeDeviation: boolean;
-  balanceStrategy: 'prefer_fte_1_first' | 'uniform' | 'prefer_part_time_first';
+  balanceStrategy: 'prefer_full_time_first' | 'uniform' | 'prefer_part_time_first';
 };
 
 /**

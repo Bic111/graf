@@ -128,7 +128,6 @@ export default function SchedulePage() {
   const scheduleParamsRef = useMemoFirebase(() => firestore ? doc(firestore, 'scheduleParameters', 'default') : null, [firestore]);
   const leavesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'leaveRequests') : null, [firestore]);
   const sickLeavesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'sickLeave') : null, [firestore]);
-  const validationConfigRef = useMemoFirebase(() => firestore ? doc(firestore, 'validationRules', 'default') : null, [firestore]);
   const employmentLimitsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'employmentTypeLimits') : null, [firestore]);
   const publicHolidaysCollection = useMemoFirebase(() => firestore ? collection(firestore, 'publicHolidays') : null, [firestore]);
 
@@ -140,7 +139,6 @@ export default function SchedulePage() {
   const { data: scheduleParameters, isLoading: isLoadingParams } = useDoc<ScheduleParameters>(scheduleParamsRef);
   const { data: leaveRequests, isLoading: isLoadingLeaves } = useCollection<LeaveRequest>(leavesCollection);
   const { data: sickLeave, isLoading: isLoadingSickLeaves } = useCollection<SickLeave>(sickLeavesCollection);
-  const { data: validationConfig } = useDoc<ValidationConfig>(validationConfigRef);
   const { data: publicHolidays } = useCollection<PublicHoliday>(publicHolidaysCollection);
   const { data: employmentLimits } = useCollection<EmploymentTypeLimit>(employmentLimitsCollection);
   const { data: savedSchedule } = useDoc<SavedSchedule>(savedScheduleRef);
@@ -212,10 +210,9 @@ export default function SchedulePage() {
 
   // Run validation when schedule or its dependencies change
   useEffect(() => {
-    if (memoSchedule && employees && leaveRequests && sickLeave && validationConfig && scheduleParameters) {
+    if (memoSchedule && employees && leaveRequests && sickLeave && scheduleParameters) {
       setIsValidating(true);
       // Extract config without WithId wrapper
-      const { id: _, ...config } = validationConfig;
       const yearNum = getYear(currentDate);
       const monthNum = getMonth(currentDate) + 1;
       const holidays = (publicHolidays || [])
@@ -233,15 +230,16 @@ export default function SchedulePage() {
         employees,
         leaveRequests,
         sickLeave,
-        { ...(config as ValidationConfig), holidays, enableHolidayWorkChecks: true } as ValidationConfig,
+        { holidays, enableHolidayWorkChecks: true } as ValidationConfig,
         scheduleParameters,
+        employmentLimits || [],
         getMonth(currentDate) + 1,
         getYear(currentDate)
       );
       setValidationResult(result);
       setIsValidating(false);
     }
-  }, [memoSchedule, employees, leaveRequests, sickLeave, validationConfig, scheduleParameters, currentDate, publicHolidays]);
+  }, [memoSchedule, employees, leaveRequests, sickLeave, scheduleParameters, currentDate, publicHolidays]);
 
   
   const displayError = useMemo(() => {
@@ -315,17 +313,26 @@ export default function SchedulePage() {
     setLocalSchedule(newSchedule);
   };
 
+  // Helper function to convert etat to number
+  const convertEtat = (etat: unknown): number => {
+    if (typeof etat === 'number') {
+      return etat;
+    }
+    if (typeof etat === 'string') {
+      if (etat === 'Pełen') return 1;
+      if (etat === '0,75') return 0.75;
+      const cleaned = etat.replace(',', '.');
+      const parsed = parseFloat(cleaned);
+      return isNaN(parsed) ? 1 : parsed;
+    }
+    return 1;
+  };
+
   // Zbuduj listę pracowników z limitami (EmployeeWithLimits)
   const buildEmployeesWithLimits = () => {
     if (!employees || !employmentLimits) return [];
     return employees.map((emp) => {
-      let etatNum: number;
-      if (emp.etat === 'Pełen') etatNum = 1;
-      else if (emp.etat === '0,75') etatNum = 0.75;
-      else {
-        const parsed = parseFloat((emp.etat as unknown as string).replace(',', '.'));
-        etatNum = isNaN(parsed) ? 1 : parsed;
-      }
+      const etatNum = convertEtat(emp.etat);
 
       const limit = employmentLimits.find((l) => l.etat === etatNum);
       return {
@@ -342,19 +349,19 @@ export default function SchedulePage() {
 
   const handleOptimizeBalance = async () => {
     try {
-      if (!schedule || !employees || !scheduleParameters) return;
+      if (!schedule || !employees || !scheduleParameters || !employmentLimits) return;
       setIsOptimizing(true);
       setOptimizeError(null);
 
       const employeesWithLimits = buildEmployeesWithLimits();
-      const { id: _id, ...config } = (validationConfig || {}) as any;
       const result = await optimizeScheduleBalance(
         schedule,
         employeesWithLimits as any,
         scheduleParameters,
+        employmentLimits.map(({ id, ...rest }) => rest), // Remove 'id' field
         getMonth(currentDate) + 1,
         getYear(currentDate),
-        (config as ValidationConfig) || {}
+        {} as ValidationConfig
       );
 
       setOptimizationResult(result);
@@ -369,8 +376,6 @@ export default function SchedulePage() {
   const handleAcceptOptimization = () => {
     try {
       if (!optimizationResult || !employees || !scheduleParameters) return;
-
-      const { id: _id, ...config } = (validationConfig || {}) as any;
 
       // Zbuduj listę aktywnych świąt (spójnie z walidacją wyżej)
       const holidays = (publicHolidays || [])
@@ -389,8 +394,9 @@ export default function SchedulePage() {
         employees,
         leaveRequests || [],
         sickLeave || [],
-        { ...(config as ValidationConfig), holidays, enableHolidayWorkChecks: true } as ValidationConfig,
+        { holidays, enableHolidayWorkChecks: true } as ValidationConfig,
         scheduleParameters,
+        (employmentLimits || []).map(({ id, ...rest }) => rest), // Remove 'id' field
         getMonth(currentDate) + 1,
         getYear(currentDate)
       );
@@ -721,19 +727,22 @@ export default function SchedulePage() {
 
   // Helper function to get employee monthly hour limit based on etat
   const getEmployeeMonthlyLimit = (employee: Employee): number => {
-    const limit = employmentLimits?.find(l => l.etat === parseFloat(employee.etat));
+    const etatNum = convertEtat(employee.etat);
+    const limit = employmentLimits?.find(l => l.etat === etatNum);
     return limit?.monthlyMax || 160; // Default to standard 160 for full-time
   };
 
   // Helper function to get weekly limit for employee based on etat
   const getEmployeeWeeklyLimit = (employee: Employee): number => {
-    const limit = employmentLimits?.find(l => l.etat === parseFloat(employee.etat));
+    const etatNum = convertEtat(employee.etat);
+    const limit = employmentLimits?.find(l => l.etat === etatNum);
     return limit?.weeklyMax || 40; // Default to standard 40 for full-time
   };
 
   // Helper function to get quarterly limit for employee based on etat
   const getEmployeeQuarterlyLimit = (employee: Employee): number => {
-    const limit = employmentLimits?.find(l => l.etat === parseFloat(employee.etat));
+    const etatNum = convertEtat(employee.etat);
+    const limit = employmentLimits?.find(l => l.etat === etatNum);
     return limit?.quarterlyMax || 480; // Default to standard 480 for full-time
   };
 
@@ -1081,7 +1090,6 @@ export default function SchedulePage() {
                 <input type="hidden" name="sickLeave" value={JSON.stringify(sickLeave || [])} />
                 <input type="hidden" name="aiGuidelines" value={aiGuidelines} />
                 <input type="hidden" name="apiKey" value={apiKey} />
-                <input type="hidden" name="validationConfig" value={JSON.stringify(validationConfig || {})} />
                 <input type="hidden" name="publicHolidays" value={JSON.stringify((publicHolidays || []).filter(h => h.active !== false).map(h => h.date))} />
                 <input type="hidden" name="employmentLimits" value={JSON.stringify(employmentLimits || [])} />
                 <input type="hidden" name="objectives" value={JSON.stringify({ perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_fte_1_first' })} />
@@ -1095,7 +1103,6 @@ export default function SchedulePage() {
                       scheduleParameters: scheduleParameters || {},
                       leaveRequests: leaveRequests || [],
                       sickLeave: sickLeave || [],
-                      validationConfig: validationConfig || {},
                       holidaysISO: (function(){
                         try {
                           const { getPolishHolidaysISO } = require('@/lib/date-utils');

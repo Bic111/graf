@@ -26,9 +26,6 @@ describe('runScheduleWorkflowChain', () => {
   };
 
   const mockValidationConfig: ValidationConfig = {
-    dailyHoursMax: 10,
-    weeklyHoursMax: 40,
-    monthlyHoursMax: 160,
     restBetweenShifts: 11,
     weeklyRestPeriod: 35,
     enableOvertimeWarnings: false,

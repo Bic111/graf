@@ -3,7 +3,8 @@
  * Test rzeczywistej funkcji validateSchedule() z checkNightShiftRule()
  */
 import { validateSchedule } from '@/lib/validation/validator';
-import { Employee, Schedule, ScheduleParameters, ValidationConfig } from '@/lib/types';
+import { Employee, Schedule, ScheduleParameters, EmploymentTypeLimit } from '@/lib/types';
+import { ValidationConfig } from '@/lib/validation/types';
 
 describe('validateSchedule - Night Shift Rule (Etap 6)', () => {
   const mockEmployee: Employee = {
@@ -41,14 +42,22 @@ describe('validateSchedule - Night Shift Rule (Etap 6)', () => {
   } as any;
 
   const mockValidationConfig: ValidationConfig = {
-    dailyHoursMax: 10,
-    weeklyHoursMax: 40,
-    monthlyHoursMax: 160,
     restBetweenShifts: 11,
     weeklyRestPeriod: 35,
     enableOvertimeWarnings: false,
     enableSundayWorkChecks: false,
   };
+
+  const mockEmploymentLimits: EmploymentTypeLimit[] = [
+    {
+      id: 'limit1',
+      etat: 1,
+      dailyMax: 10,
+      weeklyMax: 40,
+      monthlyMax: 160,
+      quarterlyMax: 480,
+    } as EmploymentTypeLimit,
+  ];
 
   it('powinien być valid gdy wszystko jest OK', () => {
     const schedule: Schedule = {
@@ -64,28 +73,36 @@ describe('validateSchedule - Night Shift Rule (Etap 6)', () => {
       },
     };
 
-    const result = validateSchedule(schedule, [mockEmployee], [], [], mockValidationConfig, mockScheduleParams, 10, 2025);
+    const result = validateSchedule(schedule, [mockEmployee], [], [], mockValidationConfig, mockScheduleParams, mockEmploymentLimits, 10, 2025);
     expect(result.isValid).toBe(true);
     expect(result.criticalErrors).toHaveLength(0);
   });
 
   it('powinien być valid bez błędów nocnych zmian w pusta scheduleParams', () => {
     const schedule: Schedule = {};
-    const result = validateSchedule(schedule, [mockEmployee], [], [], mockValidationConfig, {}, 10, 2025);
+    const result = validateSchedule(schedule, [mockEmployee], [], [], mockValidationConfig, { monday: {}, tuesday: {}, wednesday: {}, thursday: {}, friday: {}, saturday: {}, sunday: {} } as ScheduleParameters, mockEmploymentLimits, 10, 2025);
     expect(result.isValid).toBe(true);
   });
 });
 
 describe('validateSchedule - Other Rules', () => {
   const mockValidationConfig: ValidationConfig = {
-    dailyHoursMax: 10,
-    weeklyHoursMax: 40,
-    monthlyHoursMax: 160,
     restBetweenShifts: 11,
     weeklyRestPeriod: 35,
     enableOvertimeWarnings: false,
     enableSundayWorkChecks: false,
   };
+
+  const mockEmploymentLimits: EmploymentTypeLimit[] = [
+    {
+      id: 'limit1',
+      etat: 1,
+      dailyMax: 10,
+      weeklyMax: 40,
+      monthlyMax: 160,
+      quarterlyMax: 480,
+    } as EmploymentTypeLimit,
+  ];
 
   it('powinien zdetektować konflikt z urlopem', () => {
     const employee: Employee = {
@@ -130,7 +147,7 @@ describe('validateSchedule - Other Rules', () => {
       },
     } as any;
 
-    const result = validateSchedule(schedule, [employee], leaveRequests, [], mockValidationConfig, scheduleParams, 10, 2025);
+    const result = validateSchedule(schedule, [employee], leaveRequests, [], mockValidationConfig, scheduleParams, mockEmploymentLimits, 10, 2025);
     expect(result.criticalErrors.length).toBeGreaterThan(0);
     expect(result.criticalErrors.some(e => e.type === 'leave_conflict')).toBe(true);
   });
@@ -184,7 +201,7 @@ describe('validateSchedule - Other Rules', () => {
       },
     } as any;
 
-    const result = validateSchedule(schedule, [employee], [], [], mockValidationConfig, scheduleParams, 10, 2025);
+    const result = validateSchedule(schedule, [employee], [], [], mockValidationConfig, scheduleParams, mockEmploymentLimits, 10, 2025);
     // Powinien być OK - 24h to wystarczy (wymagane 11h min)
     expect(result.isValid).toBe(true);
   });

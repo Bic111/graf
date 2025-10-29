@@ -1,6 +1,5 @@
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { Document } from 'genkit/doc';
+import { z, Document } from 'genkit';
 import {
   devLocalIndexerRef,
   devLocalRetrieverRef,

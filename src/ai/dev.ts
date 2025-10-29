@@ -1,5 +1,9 @@
 import { config } from 'dotenv';
-config();
+import path from 'path';
+
+// Załaduj .env.local (priorytet) i .env (fallback)
+config({ path: path.resolve(process.cwd(), '.env.local') });
+config({ path: path.resolve(process.cwd(), '.env') });
 
 // First, import the central Genkit configuration
 import '@/ai/genkit';

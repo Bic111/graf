@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { ScheduleParameters, ScheduleTemplate, ValidationConfig, EmploymentTypeLimit, AIGuideline, ShiftRow, DailyShiftSettings } from "@/lib/types";
-import { loadGuidelines, addGuideline, deleteGuideline, updateGuideline } from "@/lib/ai-guidelines";
+import { loadGuidelines, addGuideline, deleteGuideline, updateGuideline, saveApiKey, loadApiKey } from "@/firebase/client-ai-guidelines";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -103,13 +103,8 @@ const employmentTypeLimitSchema = z.object({
 });
 
 const validationConfigSchema = z.object({
-  dailyHoursMax: z.coerce.number().min(1).max(24),
-  weeklyHoursMax: z.coerce.number().min(1).max(168),
-  monthlyHoursMax: z.coerce.number().min(1),
   restBetweenShifts: z.coerce.number().min(0),
   weeklyRestPeriod: z.coerce.number().min(0),
-  enableOvertimeWarnings: z.boolean().default(true),
-  enableSundayWorkChecks: z.boolean().default(true),
 });
 
 
@@ -347,25 +342,28 @@ export default function SettingsPage() {
   const [guidelineText, setGuidelineText] = React.useState('');
   const [guidelinePriority, setGuidelinePriority] = React.useState<'wysoki' | 'sredni' | 'niski'>('wysoki');
   const [isAddingLimit, setIsAddingLimit] = React.useState(false);
+  const [editingLimitId, setEditingLimitId] = React.useState<string | null>(null);
 
-  const firestore = useFirestore();
+  const firestore = useFirestore(); // Pobranie instancji Firestore
 
-  // Load AI settings from localStorage
+  // Load AI settings from Firestore
   React.useEffect(() => {
-    const savedApiKey = localStorage.getItem("ai_api_key");
-    if (savedApiKey) setApiKey(savedApiKey);
-    const loaded = loadGuidelines();
-    setGuidelines(loaded);
-  }, []);
+    const fetchInitialData = async () => {
+      if (!firestore) return; // Upewnij się, że firestore jest dostępne
+      const key = await loadApiKey(firestore);
+      if (key) setApiKey(key);
+      const guidelines = await loadGuidelines(firestore);
+      setGuidelines(guidelines);
+    };
+    fetchInitialData();
+  }, [firestore]); // Dodaj firestore do zależności useEffect
 
   const scheduleParamsRef = useMemoFirebase(() => firestore ? doc(firestore, 'scheduleParameters', 'default') : null, [firestore]);
   const templatesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'scheduleTemplates') : null, [firestore]);
-  const validationConfigRef = useMemoFirebase(() => firestore ? doc(firestore, 'validationRules', 'default') : null, [firestore]);
   const employmentLimitsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'employmentTypeLimits') : null, [firestore]);
 
   const { data: scheduleParameters, isLoading: isLoadingParams } = useDoc<ScheduleParameters>(scheduleParamsRef);
   const { data: templates, isLoading: isLoadingTemplates } = useCollection<ScheduleTemplate>(templatesCollection);
-  const { data: validationConfig, isLoading: isLoadingValidation } = useDoc<ValidationConfig>(validationConfigRef);
   const { data: employmentLimits, isLoading: isLoadingLimits } = useCollection<EmploymentTypeLimit>(employmentLimitsCollection);
   
   const defaultScheduleValues = React.useMemo(() => {
@@ -402,13 +400,8 @@ export default function SettingsPage() {
   
   const defaultValidationValues = React.useMemo(
     () => validationConfigSchema.parse({
-      dailyHoursMax: 12,
-      weeklyHoursMax: 48,
-      monthlyHoursMax: 208,
       restBetweenShifts: 11,
       weeklyRestPeriod: 35,
-      enableOvertimeWarnings: true,
-      enableSundayWorkChecks: true,
     }),
     []
   );
@@ -463,9 +456,17 @@ export default function SettingsPage() {
     }
   }, [scheduleParameters, settingsForm, defaultScheduleValues]);
 
+  const validationConfigRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, 'validationConfig', 'default') : null, 
+    [firestore]
+  );
+  const { data: validationConfig } = useDoc<ValidationConfig>(validationConfigRef);
+
   React.useEffect(() => {
     if (validationConfig) {
-        validationForm.reset(validationConfigSchema.parse(validationConfig));
+      validationForm.reset(validationConfigSchema.parse(validationConfig));
+    } else if (defaultValidationValues) {
+      validationForm.reset(defaultValidationValues);
     }
   }, [validationConfig, validationForm, defaultValidationValues]);
 
@@ -479,23 +480,32 @@ export default function SettingsPage() {
   }
   
   function onValidationSubmit(data: ValidationConfigFormValues) {
-    if (!validationConfigRef) return;
-    updateDocumentNonBlocking(validationConfigRef, data);
+    if (!validationConfigRef || !firestore) return;
+    // Use setDoc with merge to create if doesn't exist
+    setDoc(validationConfigRef, data, { merge: true }).catch(error => {
+      logger.error("Error saving validation config", error);
+      toast({
+        title: "Błąd zapisu",
+        description: "Wystąpił błąd podczas zapisywania reguł walidacji.",
+        variant: "destructive",
+      });
+    });
     toast({
       title: "Reguły walidacji zapisane",
       description: "Twoje reguły walidacji zostały zaktualizowane.",
     });
   }
 
-  const handleSaveApiKey = () => {
-    localStorage.setItem("ai_api_key", apiKey);
+  const handleSaveApiKey = async () => {
+    if (!firestore) return; // Upewnij się, że firestore jest dostępne
+    await saveApiKey(firestore, apiKey);
     toast({
       title: "Klucz API zapisany",
       description: "Twój klucz API Gemini został zaktualizowany.",
     });
   };
 
-  const handleAddGuideline = () => {
+  const handleAddGuideline = async () => {
     if (!guidelineText.trim()) {
       toast({
         title: "Błąd",
@@ -504,25 +514,24 @@ export default function SettingsPage() {
       });
       return;
     }
+    if (!firestore) return; // Upewnij się, że firestore jest dostępne
 
     try {
       if (editingGuideline) {
-        updateGuideline(editingGuideline.id, guidelineText, guidelinePriority);
-        const updated = loadGuidelines();
-        setGuidelines(updated);
+        await updateGuideline(firestore, editingGuideline.id, guidelineText, guidelinePriority);
         toast({
           title: "Zasada zaktualizowana",
           description: "Twoja zasada została zmieniona.",
         });
       } else {
-        addGuideline(guidelineText, guidelinePriority);
-        const loaded = loadGuidelines();
-        setGuidelines(loaded);
+        await addGuideline(firestore, guidelineText, guidelinePriority);
         toast({
           title: "Zasada dodana",
           description: "Nowa zasada została dodana do listy.",
         });
       }
+      const loaded = await loadGuidelines(firestore);
+      setGuidelines(loaded);
       setGuidelineText('');
       setGuidelinePriority('wysoki');
       setIsAddingGuideline(false);
@@ -536,10 +545,11 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteGuideline = (id: string) => {
+  const handleDeleteGuideline = async (id: string) => {
+    if (!firestore) return; // Upewnij się, że firestore jest dostępne
     try {
-      deleteGuideline(id);
-      const loaded = loadGuidelines();
+      await deleteGuideline(firestore, id);
+      const loaded = await loadGuidelines(firestore);
       setGuidelines(loaded);
       toast({
         title: "Zasada usunięta",
@@ -611,18 +621,16 @@ export default function SettingsPage() {
     templateForm.reset({ name: "", parameters: defaultScheduleValues });
   };
 
-  const handleAddEmploymentLimit = (data: EmploymentTypeLimitFormValues) => {
-    logger.debug('handleAddEmploymentLimit')
-    logger.debug('employmentLimitsCollection:', employmentLimitsCollection)
-    logger.debug('firestore:', firestore)
-    logger.debug('Form data:', data)
+  const handleEditEmploymentLimit = (limit: EmploymentTypeLimit) => {
+    if (!limit.id) return;
+    setEditingLimitId(limit.id);
+    setIsAddingLimit(true);
+    limitForm.reset(limit);
+  };
 
-    if (!employmentLimitsCollection || !firestore) {
-      console.error('Missing collection or firestore:', { employmentLimitsCollection, firestore });
-      return;
-    }
+  const onLimitSubmit = (data: EmploymentTypeLimitFormValues) => {
+    if (!firestore) return;
 
-    // Ensure all values are numbers
     const limitData = {
       etat: Number(data.etat),
       dailyMax: Number(data.dailyMax),
@@ -631,32 +639,36 @@ export default function SettingsPage() {
       quarterlyMax: data.quarterlyMax ? Number(data.quarterlyMax) : undefined,
     };
 
-    logger.debug('Converted limit data:', limitData)
-    logger.debug('About to call addDocumentNonBlocking...')
-
     try {
-      const result = addDocumentNonBlocking(employmentLimitsCollection, limitData);
-      logger.debug('addDocumentNonBlocking returned:', result)
-
-      result.then((docRef) => {
-        logger.debug('Document added successfully, ref:', docRef)
+      if (editingLimitId) {
+        // Update existing limit
+        const docRef = doc(firestore, 'employmentTypeLimits', editingLimitId);
+        updateDocumentNonBlocking(docRef, limitData);
+        toast({
+          title: "Limit etatu zaktualizowany",
+          description: `Limit dla etatu ${limitData.etat} został zaktualizowany.`,
+        });
+      } else {
+        // Add new limit
+        if (!employmentLimitsCollection) return;
+        addDocumentNonBlocking(employmentLimitsCollection, limitData);
         toast({
           title: "Limit etatu dodany",
           description: `Limit dla etatu ${limitData.etat} został dodany.`,
         });
-      }).catch((error) => {
-        console.error('Error adding document:', error);
-        toast({
-          title: "Błąd",
-          description: "Nie udało się dodać limitu etatu.",
-          variant: "destructive"
-        });
-      });
+      }
     } catch (error) {
-      console.error('Exception in addDocumentNonBlocking:', error);
+        console.error('Error submitting limit:', error);
+        toast({
+            title: "Błąd",
+            description: "Wystąpił błąd podczas zapisywania limitu.",
+            variant: "destructive",
+        });
     }
 
+
     setIsAddingLimit(false);
+    setEditingLimitId(null);
     limitForm.reset({ etat: 1, dailyMax: 10, weeklyMax: 40, monthlyMax: 160, quarterlyMax: 480 });
   };
 
@@ -682,7 +694,7 @@ export default function SettingsPage() {
             <TabsTrigger value="shifts">Parametry zmian</TabsTrigger>
             <TabsTrigger value="ai"><Bot className="mr-2 h-4 w-4" />Konfiguracja AI</TabsTrigger>
             <TabsTrigger value="validation"><ShieldCheck className="mr-2 h-4 w-4" />Walidacja</TabsTrigger>
-            <TabsTrigger value="holidays">Święta</TabsTrigger>
+            
           </TabsList>
 
           {/* Shifts Tab */}
@@ -772,83 +784,7 @@ export default function SettingsPage() {
             </Card>
           </TabsContent>
 
-          {/* Holidays Tab */}
-          <TabsContent value="holidays" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Święta i dni wolne</CardTitle>
-                <CardDescription>Zarządzaj listą świąt (dodaj/usuń). Pełna edycja dostępna również w zakładce /holidays.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-2">Aby dodać nowe święta lub przeglądać pełną listę, przejdź do zakładki “Święta” w menu, lub skorzystaj z dedykowanej strony: /holidays.</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    try {
-                      const year = new Date().getFullYear();
-                      const { getPolishHolidaysDetailed } = require('@/lib/date-utils');
-                      const list = getPolishHolidaysDetailed(year);
-                      const text = list.map(h => `${h.date} – ${h.name}`).join('\n');
-                      const blob = new Blob([text], { type: 'text/plain' });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `swieta-${year}.txt`;
-                      a.click();
-                      URL.revokeObjectURL(url);
-                    } catch (e) {
-                      console.error('Generate holidays preview error', e);
-                      alert('Nie udało się wygenerować listy świąt');
-                    }
-                  }}
-                >Pokaż listę świąt (txt)</Button>
-
-                <div className="mt-4 flex items-end gap-2 flex-wrap">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Rok</label>
-                    <Input
-                      type="number"
-                      min={2000}
-                      max={2100}
-                      value={holidayYear}
-                      onChange={(e) => setHolidayYear(parseInt(e.target.value || `${new Date().getFullYear()}`))}
-                      className="w-28"
-                    />
-                  </div>
-                  <Button
-                    onClick={async () => {
-                      try {
-                        if (!firestore || !publicHolidaysCollection) {
-                          alert('Brak połączenia z Firestore');
-                          return;
-                        }
-                        const { getPolishHolidaysDetailed } = require('@/lib/date-utils');
-                        const list = getPolishHolidaysDetailed(holidayYear);
-                        for (const h of list) {
-                          const id = h.date; // unikalnie po dacie
-                          const ref = doc(firestore, 'publicHolidays', id);
-                          await setDoc(ref, {
-                            date: h.date,
-                            name: h.name,
-                            type: h.type,
-                            source: 'system',
-                            workPolicy: 'closed',
-                            active: true,
-                            updatedAt: serverTimestamp(),
-                          }, { merge: true });
-                        }
-                        toast({ title: 'Święta zapisane', description: `Wygenerowano i zapisano święta dla roku ${holidayYear}.` });
-                      } catch (e) {
-                        console.error('Generate & save holidays error', e);
-                        alert('Nie udało się zapisać świąt');
-                      }
-                    }}
-                  >Generuj i zapisz święta (PL)</Button>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+          
 
           {/* AI Configuration Tab */}
           <TabsContent value="ai" className="space-y-6">
@@ -1047,7 +983,7 @@ export default function SettingsPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    {isLoadingValidation ? <Skeleton className="h-64 w-full" /> : (
+                    {isLoadingLimits ? <Skeleton className="h-64 w-full" /> : (
                       <div className="space-y-6">
                         <div className="rounded-lg border p-4 space-y-3">
                           <h4 className="font-semibold text-sm">Przerwy i odpoczynek</h4>
@@ -1082,104 +1018,12 @@ export default function SettingsPage() {
                             />
                           </div>
                         </div>
-
-                        <div className="rounded-lg border p-4 space-y-3">
-                          <h4 className="font-semibold text-sm">Limity godzin pracy</h4>
-                          <div className="grid gap-4 sm:grid-cols-3">
-                            <FormField
-                              control={validationForm.control}
-                              name="dailyHoursMax"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Maksymalnie dziennie</FormLabel>
-                                  <FormControl>
-                                    <Input type="number" min="0" {...field} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={validationForm.control}
-                              name="weeklyHoursMax"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Maksymalnie tygodniowo</FormLabel>
-                                  <FormControl>
-                                    <Input type="number" min="0" {...field} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={validationForm.control}
-                              name="monthlyHoursMax"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Maksymalnie miesięcznie</FormLabel>
-                                  <FormControl>
-                                    <Input type="number" min="0" {...field} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-                        </div>
-
-  
-                        <div className="rounded-lg border p-4 space-y-3">
-                          <h4 className="font-semibold text-sm">Inne reguły</h4>
-                           <div className="grid gap-4 sm:grid-cols-2">
-                            <FormField
-                              control={validationForm.control}
-                              name="enableSundayWorkChecks"
-                              render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                                  <div className="space-y-0.5">
-                                    <FormLabel>Sprawdzaj pracę w niedziele</FormLabel>
-                                    <FormDescription>
-                                      Włącz ostrzeżenia o pracy w niedziele.
-                                    </FormDescription>
-                                  </div>
-                                  <FormControl>
-                                    <Switch
-                                      checked={field.value}
-                                      onCheckedChange={field.onChange}
-                                    />
-                                  </FormControl>
-                                </FormItem>
-                              )}
-                            />
-                             <FormField
-                              control={validationForm.control}
-                              name="enableOvertimeWarnings"
-                              render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                                  <div className="space-y-0.5">
-                                    <FormLabel>Ostrzeżenia o nadgodzinach</FormLabel>
-                                     <FormDescription>
-                                      Włącz ostrzeżenia o przekroczeniu limitów.
-                                    </FormDescription>
-                                  </div>
-                                  <FormControl>
-                                    <Switch
-                                      checked={field.value}
-                                      onCheckedChange={field.onChange}
-                                    />
-                                  </FormControl>
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-                        </div>
                       </div>
                     )}
                   </CardContent>
                 </Card>
                 <div className="flex justify-end">
-                  <Button type="submit" disabled={isLoadingValidation}>
+                  <Button type="submit" disabled={isLoadingLimits}>
                     <Save className="mr-2 h-4 w-4" />
                     Zapisz reguły walidacji
                   </Button>
@@ -1209,7 +1053,7 @@ export default function SettingsPage() {
                           <TableHead>Max tydzień</TableHead>
                           <TableHead>Max miesiąc</TableHead>
                           <TableHead>Max kwartał</TableHead>
-                          <TableHead className="w-12">Akcje</TableHead>
+                          <TableHead className="w-28">Akcje</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -1220,10 +1064,18 @@ export default function SettingsPage() {
                             <TableCell>{limit.weeklyMax}h</TableCell>
                             <TableCell>{limit.monthlyMax}h</TableCell>
                             <TableCell>{limit.quarterlyMax ?? '-'}h</TableCell>
-                            <TableCell>
+                            <TableCell className="flex gap-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEditEmploymentLimit(limit)}
+                              >
+                                Edytuj
+                              </Button>
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                className="text-destructive"
                                 onClick={() => handleDeleteEmploymentLimit(limit.id!)}
                               >
                                 Usuń
@@ -1237,13 +1089,13 @@ export default function SettingsPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setIsAddingLimit(true)}
+                        onClick={() => { setIsAddingLimit(true); setEditingLimitId(null); limitForm.reset({ etat: 1, dailyMax: 10, weeklyMax: 40, monthlyMax: 160, quarterlyMax: 480 }); }}
                       >
                         + Dodaj limit
                       </Button>
                     ) : (
                       <Form {...limitForm}>
-                        <form onSubmit={limitForm.handleSubmit(handleAddEmploymentLimit)} className="flex gap-2 flex-wrap">
+                        <form onSubmit={limitForm.handleSubmit(onLimitSubmit)} className="flex gap-2 flex-wrap items-start">
                           <FormField
                             control={limitForm.control}
                             name="etat"
@@ -1257,11 +1109,8 @@ export default function SettingsPage() {
                                     max="1"
                                     placeholder="Etat"
                                     className="w-24"
-                                    value={field.value ?? ''}
+                                    {...field}
                                     onChange={(e) => field.onChange(e.target.value === '' ? '' : parseFloat(e.target.value))}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
-                                    ref={field.ref}
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -1279,12 +1128,9 @@ export default function SettingsPage() {
                                     min="1"
                                     max="24"
                                     placeholder="Dziennie"
-                                    className="w-32"
-                                    value={field.value ?? ''}
+                                    className="w-24"
+                                    {...field}
                                     onChange={(e) => field.onChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
-                                    ref={field.ref}
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -1302,12 +1148,9 @@ export default function SettingsPage() {
                                     min="1"
                                     max="168"
                                     placeholder="Tygodniowo"
-                                    className="w-32"
-                                    value={field.value ?? ''}
+                                    className="w-28"
+                                    {...field}
                                     onChange={(e) => field.onChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
-                                    ref={field.ref}
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -1325,12 +1168,9 @@ export default function SettingsPage() {
                                     min="1"
                                     max="744"
                                     placeholder="Miesięcznie"
-                                    className="w-32"
-                                    value={field.value ?? ''}
+                                    className="w-28"
+                                    {...field}
                                     onChange={(e) => field.onChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
-                                    ref={field.ref}
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -1347,13 +1187,10 @@ export default function SettingsPage() {
                                     type="number"
                                     min="1"
                                     max="2232"
-                                    placeholder="Kwartalnie"
-                                    className="w-36"
-                                    value={field.value ?? ''}
+                                    placeholder="Kwartalnie (opcjonalnie)"
+                                    className="w-40"
+                                    {...field}
                                     onChange={(e) => field.onChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
-                                    ref={field.ref}
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -1361,12 +1198,12 @@ export default function SettingsPage() {
                             )}
                           />
                           <div className="flex gap-2 items-end">
-                            <Button type="submit" size="sm">Dodaj</Button>
+                            <Button type="submit" size="sm">{editingLimitId ? 'Zapisz zmiany' : 'Dodaj'}</Button>
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
-                              onClick={() => setIsAddingLimit(false)}
+                              onClick={() => { setIsAddingLimit(false); setEditingLimitId(null); }}
                             >
                               Anuluj
                             </Button>
@@ -1444,5 +1281,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-
-

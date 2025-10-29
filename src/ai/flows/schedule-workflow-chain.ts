@@ -48,7 +48,7 @@ export const scheduleWorkflowChain = ai.defineFlow(
     outputSchema: ScheduleWorkflowOutputSchema,
   },
   async (input) => {
-    let schedule: string = '';
+  let schedule: string = '';
     let suggestions: string | undefined = '';
     let fixAttempts = 0;
     let validationScore = 0;
@@ -57,7 +57,9 @@ export const scheduleWorkflowChain = ai.defineFlow(
     // STEP 1: Generate initial schedule
     console.log('[Workflow Chain] Step 1: Generating initial schedule...');
     const rawSchedule = await generateSchedule(input.scheduleInput as GenerateScheduleInput);
-    schedule = rawSchedule.schedule;
+    schedule = typeof rawSchedule.schedule === 'string'
+      ? rawSchedule.schedule
+      : JSON.stringify(rawSchedule.schedule);
     suggestions = rawSchedule.optimizationSuggestions;
 
     // STEP 2: Validate schedule

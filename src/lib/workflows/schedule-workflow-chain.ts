@@ -41,6 +41,7 @@ export async function runScheduleWorkflowChain(
   employees: EmployeeWithLimits[],
   month: number,
   year: number,
+  employmentLimits: any[],
   maxRetries: number = 3,
   enableBalanceOptimization: boolean = false
 ): Promise<WorkflowChainResult> {
@@ -85,7 +86,7 @@ export async function runScheduleWorkflowChain(
       }
 
       // validate
-      validationResult = validateSchedule(schedule as any, employees as any, [], [], validationConfig, scheduleParams, month, year);
+      validationResult = validateSchedule(schedule as any, employees as any, [], [], validationConfig, scheduleParams, employmentLimits, month, year);
       if (validationResult.isValid) {
   return { schedule, validationResult, stats: { iterationCount, autoFixApplied, autoFixedErrorCount, finalErrorCount: 0 }, suggestions: aiOutput.optimizationSuggestions ?? undefined, autoFixApplied, fixes: collectedFixes };
       }
@@ -100,7 +101,7 @@ export async function runScheduleWorkflowChain(
         if (fixResult.fixes) collectedFixes.push(...fixResult.fixes);
 
         // revalidate
-        validationResult = validateSchedule(schedule as any, employees as any, [], [], validationConfig, scheduleParams, month, year);
+        validationResult = validateSchedule(schedule as any, employees as any, [], [], validationConfig, scheduleParams, employmentLimits, month, year);
         if (validationResult.isValid) {
           return { schedule, validationResult, stats: { iterationCount, autoFixApplied, autoFixedErrorCount, finalErrorCount: 0 }, suggestions: aiOutput.optimizationSuggestions ?? undefined, autoFixApplied, fixes: collectedFixes };
         }
@@ -109,10 +110,10 @@ export async function runScheduleWorkflowChain(
       // optional balance optimization
       if (enableBalanceOptimization && schedule && validationResult.isValid === false) {
         try {
-          const balanceResult = await optimizeScheduleBalance(schedule as any, employees as any, scheduleParams, month, year, validationConfig, 10);
+          const balanceResult = await optimizeScheduleBalance(schedule as any, employees as any, scheduleParams, employmentLimits, month, year, validationConfig, 10);
           if (balanceResult.moveCount > 0) {
             schedule = balanceResult.schedule;
-            validationResult = validateSchedule(schedule as any, employees as any, [], [], validationConfig, scheduleParams, month, year);
+            validationResult = validateSchedule(schedule as any, employees as any, [], [], validationConfig, scheduleParams, employmentLimits, month, year);
             if (validationResult.isValid) {
               return { schedule, validationResult, stats: { iterationCount, autoFixApplied, autoFixedErrorCount: autoFixedErrorCount + balanceResult.moveCount, finalErrorCount: 0 }, suggestions: aiOutput.optimizationSuggestions ?? undefined, autoFixApplied, fixes: collectedFixes };
             }

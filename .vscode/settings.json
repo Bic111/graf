@@ -1,0 +1,11 @@
+{
+    "workbench.editor.autoLockGroups": {
+        "default": true
+    },
+    "workbench.editor.closeOnFileDelete": false,
+    "workbench.editor.centeredLayoutFixedWidth": false,
+    "workbench.editor.defaultBinaryEditor": "default",
+    "workbench.editor.enablePreviewFromCodeNavigation": true,
+    "workbench.editor.enablePreviewFromQuickOpen": true,
+    "window.autoDetectColorScheme": false
+}

@@ -1,0 +1,885 @@
+logger.ts:4 Seed initialization skipped (use add-employees-to-db.js script instead)
+hook.js:377 Seed initialization skipped (use add-employees-to-db.js script instead)
+turbopack-hot-reloader-common.ts:43 [Fast Refresh] rebuilding
+report-hmr-latency.ts:26 [Fast Refresh] done in 293ms
+turbopack-hot-reloader-common.ts:43 [Fast Refresh] rebuilding
+report-hmr-latency.ts:26 [Fast Refresh] done in 1526ms
+turbopack-hot-reloader-common.ts:43 [Fast Refresh] rebuilding
+report-hmr-latency.ts:26 [Fast Refresh] done in 467ms
+page.tsx:231 DEBUG: validateSchedule call (initial) - employmentLimits: (2) [{…}, {…}]
+logger.ts:4 Validating schedule...
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 1: dailyHours=9.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 2: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 3: dailyHours=8.8
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 4: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 5: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 6: dailyHours=9.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 7: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 8: dailyHours=9.8
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 9: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 10: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 11: dailyHours=9.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 12: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 13: dailyHours=8.8
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 14: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 15: dailyHours=0.0
+logger.ts:4 Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 16: dailyHours=9.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 17: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 18: dailyHours=8.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 19: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 20: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 21: dailyHours=9.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 22: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 23: dailyHours=8.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 24: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 25: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 26: dailyHours=10.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 27: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 28: dailyHours=8.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 29: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 30: dailyHours=0.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Day 31: dailyHours=9.0
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Week 40: weeklyHours=17.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Week 41: weeklyHours=27.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Week 42: weeklyHours=26.5
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Week 43: weeklyHours=27.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Week 44: weeklyHours=17.8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp - Monthly Total: 117.5
+ Employee 91rLAAVuur7RNNtcyeVS (etat: 0.75) limits: dailyMax=10, weeklyMax=30, monthlyMax=120
+ Employee 91rLAAVuur7RNNtcyeVS - Day 1: dailyHours=9.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 2: dailyHours=0.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 3: dailyHours=9.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 4: dailyHours=8.8
+ Employee 91rLAAVuur7RNNtcyeVS - Day 5: dailyHours=0.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 6: dailyHours=9.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 7: dailyHours=0.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 8: dailyHours=9.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 9: dailyHours=0.0
+ Employee 91rLAAVuur7RNNtcyeVS - Day 10: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 11: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 12: dailyHours=10.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 13: dailyHours=8.8
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 14: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 15: dailyHours=9.8
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 16: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 17: dailyHours=8.8
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 18: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 19: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 20: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 21: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 22: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 23: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 24: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 25: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 26: dailyHours=10.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 27: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 28: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 29: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 30: dailyHours=9.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Day 31: dailyHours=0.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Week 40: weeklyHours=26.8
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Week 41: weeklyHours=37.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Week 42: weeklyHours=36.3
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Week 43: weeklyHours=37.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Week 44: weeklyHours=18.0
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS - Monthly Total: 155.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 1: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 2: dailyHours=9.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 3: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 4: dailyHours=8.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 5: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 6: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 7: dailyHours=9.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 8: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 9: dailyHours=8.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 10: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 11: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 12: dailyHours=10.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 13: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 14: dailyHours=8.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 15: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 16: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 17: dailyHours=9.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 18: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 19: dailyHours=10.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 20: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 21: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 22: dailyHours=9.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 23: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 24: dailyHours=8.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 25: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 26: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 27: dailyHours=9.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 28: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 29: dailyHours=9.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 30: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Day 31: dailyHours=0.0
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Week 40: weeklyHours=17.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Week 41: weeklyHours=27.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Week 42: weeklyHours=27.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Week 43: weeklyHours=17.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Week 44: weeklyHours=18.8
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL - Monthly Total: 109.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 1: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 2: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 3: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 4: dailyHours=8.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 5: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 6: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 7: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 8: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 9: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 10: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 11: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 12: dailyHours=10.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 13: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 14: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 15: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 16: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 17: dailyHours=8.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 18: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 19: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 20: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 21: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 22: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 23: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 24: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 25: dailyHours=9.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 26: dailyHours=10.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 27: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 28: dailyHours=8.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 29: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 30: dailyHours=8.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Day 31: dailyHours=0.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Week 40: weeklyHours=26.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Week 41: weeklyHours=37.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Week 42: weeklyHours=35.8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Week 43: weeklyHours=37.0
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Week 44: weeklyHours=17.5
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9 - Monthly Total: 154.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 (etat: 0.75) limits: dailyMax=10, weeklyMax=30, monthlyMax=120
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 1: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 2: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 3: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 4: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 5: dailyHours=10.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 6: dailyHours=8.8
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 7: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 8: dailyHours=9.8
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 9: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 10: dailyHours=8.8
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 11: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 12: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 13: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 14: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 15: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 16: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 17: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 18: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 19: dailyHours=10.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 20: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 21: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 22: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 23: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 24: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 25: dailyHours=9.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 26: dailyHours=0.0
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6 - Day 27: dailyHours=9.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Day 28: dailyHours=0.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Day 29: dailyHours=9.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Day 30: dailyHours=0.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Day 31: dailyHours=9.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Week 40: weeklyHours=28.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Week 41: weeklyHours=36.3
+ Employee KvfVA4bG2JIfclqmS2E6 - Week 42: weeklyHours=37.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Week 43: weeklyHours=27.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Week 44: weeklyHours=27.0
+ Employee KvfVA4bG2JIfclqmS2E6 - Monthly Total: 155.3
+ Employee SY63aJVjxcLA3IFIurG1 (etat: 0.75) limits: dailyMax=10, weeklyMax=30, monthlyMax=120
+ Employee SY63aJVjxcLA3IFIurG1 - Day 1: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 2: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 3: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 4: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 5: dailyHours=10.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 6: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 7: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 8: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 9: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 10: dailyHours=8.8
+ Employee SY63aJVjxcLA3IFIurG1 - Day 11: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 12: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 13: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 14: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 15: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 16: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 17: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 18: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 19: dailyHours=10.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 20: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 21: dailyHours=8.8
+ Employee SY63aJVjxcLA3IFIurG1 - Day 22: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 23: dailyHours=8.8
+ Employee SY63aJVjxcLA3IFIurG1 - Day 24: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 25: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 26: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 27: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 28: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 29: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 30: dailyHours=0.0
+ Employee SY63aJVjxcLA3IFIurG1 - Day 31: dailyHours=9.0
+ Employee SY63aJVjxcLA3IFIurG1 - Week 40: weeklyHours=28.0
+ Employee SY63aJVjxcLA3IFIurG1 - Week 41: weeklyHours=35.8
+ Employee SY63aJVjxcLA3IFIurG1 - Week 42: weeklyHours=37.0
+ Employee SY63aJVjxcLA3IFIurG1 - Week 43: weeklyHours=26.5
+ Employee SY63aJVjxcLA3IFIurG1 - Week 44: weeklyHours=27.0
+ Employee SY63aJVjxcLA3IFIurG1 - Monthly Total: 154.3
+ Employee Wn3bX3lovARoUERkIze6 (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+ Employee Wn3bX3lovARoUERkIze6 - Day 1: dailyHours=9.8
+ Employee Wn3bX3lovARoUERkIze6 - Day 2: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 3: dailyHours=8.8
+ Employee Wn3bX3lovARoUERkIze6 - Day 4: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 5: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 6: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 7: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 8: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 9: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 10: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 11: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 12: dailyHours=10.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 13: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 14: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 15: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 16: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 17: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 18: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 19: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 20: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 21: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 22: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 23: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 24: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 25: dailyHours=8.8
+ Employee Wn3bX3lovARoUERkIze6 - Day 26: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 27: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 28: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 29: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 30: dailyHours=0.0
+ Employee Wn3bX3lovARoUERkIze6 - Day 31: dailyHours=9.0
+ Employee Wn3bX3lovARoUERkIze6 - Week 40: weeklyHours=27.5
+ Employee Wn3bX3lovARoUERkIze6 - Week 41: weeklyHours=37.0
+ Employee Wn3bX3lovARoUERkIze6 - Week 42: weeklyHours=27.0
+ Employee Wn3bX3lovARoUERkIze6 - Week 43: weeklyHours=35.8
+ Employee Wn3bX3lovARoUERkIze6 - Week 44: weeklyHours=27.0
+ Employee Wn3bX3lovARoUERkIze6 - Monthly Total: 154.3
+ Employee YHoUl4eYQaSUGkqEKSi9 (etat: 0.75) limits: dailyMax=10, weeklyMax=30, monthlyMax=120
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 1: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 2: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 3: dailyHours=8.8
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 4: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 5: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 6: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 7: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 8: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 9: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 10: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 11: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 12: dailyHours=10.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 13: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 14: dailyHours=8.8
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 15: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 16: dailyHours=8.8
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 17: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 18: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 19: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 20: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 21: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 22: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 23: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 24: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 25: dailyHours=8.8
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 26: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 27: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 28: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 29: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 30: dailyHours=0.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Day 31: dailyHours=9.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Week 40: weeklyHours=26.8
+ Employee YHoUl4eYQaSUGkqEKSi9 - Week 41: weeklyHours=37.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Week 42: weeklyHours=26.5
+ Employee YHoUl4eYQaSUGkqEKSi9 - Week 43: weeklyHours=35.8
+ Employee YHoUl4eYQaSUGkqEKSi9 - Week 44: weeklyHours=27.0
+ Employee YHoUl4eYQaSUGkqEKSi9 - Monthly Total: 153.0
+ Employee aa8BPkoyRRBviK0z0oFR (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+ Employee aa8BPkoyRRBviK0z0oFR - Day 1: dailyHours=9.8
+ Employee aa8BPkoyRRBviK0z0oFR - Day 2: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 3: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 4: dailyHours=9.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 5: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 6: dailyHours=8.8
+ Employee aa8BPkoyRRBviK0z0oFR - Day 7: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 8: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 9: dailyHours=9.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 10: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 11: dailyHours=8.8
+ Employee aa8BPkoyRRBviK0z0oFR - Day 12: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 13: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 14: dailyHours=9.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 15: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 16: dailyHours=8.8
+ Employee aa8BPkoyRRBviK0z0oFR - Day 17: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 18: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 19: dailyHours=10.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 20: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 21: dailyHours=8.8
+ Employee aa8BPkoyRRBviK0z0oFR - Day 22: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 23: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 24: dailyHours=9.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 25: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 26: dailyHours=10.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 27: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 28: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 29: dailyHours=9.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 30: dailyHours=0.0
+ Employee aa8BPkoyRRBviK0z0oFR - Day 31: dailyHours=8.8
+ Employee aa8BPkoyRRBviK0z0oFR - Week 40: weeklyHours=18.8
+ Employee aa8BPkoyRRBviK0z0oFR - Week 41: weeklyHours=26.5
+ Employee aa8BPkoyRRBviK0z0oFR - Week 42: weeklyHours=27.8
+ Employee aa8BPkoyRRBviK0z0oFR - Week 43: weeklyHours=27.8
+ Employee aa8BPkoyRRBviK0z0oFR - Week 44: weeklyHours=17.8
+ Employee aa8BPkoyRRBviK0z0oFR - Monthly Total: 118.5
+ Employee dyjvRxsS2Nld5j7k3lWT (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 1: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 2: dailyHours=8.8
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 3: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 4: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 5: dailyHours=10.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 6: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 7: dailyHours=8.8
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 8: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 9: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 10: dailyHours=9.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 11: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 12: dailyHours=10.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 13: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 14: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 15: dailyHours=9.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 16: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 17: dailyHours=8.8
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 18: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 19: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 20: dailyHours=9.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 21: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 22: dailyHours=9.8
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 23: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 24: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 25: dailyHours=9.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 26: dailyHours=0.0
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 27: dailyHours=8.8
+ Employee dyjvRxsS2Nld5j7k3lWT - Day 28: dailyHours=0.0
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Day 29: dailyHours=0.0
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Day 30: dailyHours=9.0
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Day 31: dailyHours=0.0
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Week 40: weeklyHours=18.8
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Week 41: weeklyHours=27.8
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Week 42: weeklyHours=17.8
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Week 43: weeklyHours=27.8
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Week 44: weeklyHours=17.8
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT - Monthly Total: 109.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 1: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 2: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 3: dailyHours=9.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 4: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 5: dailyHours=10.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 6: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 7: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 8: dailyHours=9.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 9: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 10: dailyHours=8.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 11: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 12: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 13: dailyHours=9.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 14: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 15: dailyHours=9.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 16: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 17: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 18: dailyHours=9.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 19: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 20: dailyHours=8.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 21: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 22: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 23: dailyHours=9.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 24: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 25: dailyHours=8.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 26: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 27: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 28: dailyHours=9.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 29: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 30: dailyHours=8.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Day 31: dailyHours=0.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Week 40: weeklyHours=19.0
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Week 41: weeklyHours=17.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Week 42: weeklyHours=27.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Week 43: weeklyHours=26.5
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Week 44: weeklyHours=17.8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw - Monthly Total: 108.8
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds (etat: 0.75) limits: dailyMax=10, weeklyMax=30, monthlyMax=120
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 1: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 2: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 3: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 4: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 5: dailyHours=10.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 6: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 7: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 8: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 9: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 10: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 11: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 12: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 13: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 14: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 15: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 16: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 17: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 18: dailyHours=8.8
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 19: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 20: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 21: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 22: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 23: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 24: dailyHours=9.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 25: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 26: dailyHours=10.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 27: dailyHours=8.8
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 28: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 29: dailyHours=9.8
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 30: dailyHours=0.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Day 31: dailyHours=8.8
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Week 40: weeklyHours=28.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Week 41: weeklyHours=27.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Week 42: weeklyHours=35.8
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Week 43: weeklyHours=37.0
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Week 44: weeklyHours=27.3
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds - Monthly Total: 155.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 1: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 2: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 3: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 4: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 5: dailyHours=10.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 6: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 7: dailyHours=8.8
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 8: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 9: dailyHours=8.8
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 10: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 11: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 12: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 13: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 14: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 15: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 16: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 17: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 18: dailyHours=8.8
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 19: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 20: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 21: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 22: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 23: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 24: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 25: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 26: dailyHours=10.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 27: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 28: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 29: dailyHours=0.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 30: dailyHours=9.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Day 31: dailyHours=8.8
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Week 40: weeklyHours=28.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Week 41: weeklyHours=26.5
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Week 42: weeklyHours=35.8
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Week 43: weeklyHours=37.0
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Week 44: weeklyHours=26.8
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm - Monthly Total: 154.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 1: dailyHours=0.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 2: dailyHours=9.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 3: dailyHours=0.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 4: dailyHours=9.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 5: dailyHours=0.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 6: dailyHours=9.0
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3 - Day 7: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 8: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 9: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 10: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 11: dailyHours=8.8
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 12: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 13: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 14: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 15: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 16: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 17: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 18: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 19: dailyHours=10.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 20: dailyHours=8.8
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 21: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 22: dailyHours=9.8
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 23: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 24: dailyHours=8.8
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 25: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 26: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 27: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 28: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 29: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 30: dailyHours=9.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Day 31: dailyHours=0.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Week 40: weeklyHours=18.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Week 41: weeklyHours=35.8
+ Employee o32qHh2nHDA2KjZV5sy3 - Week 42: weeklyHours=37.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Week 43: weeklyHours=36.3
+ Employee o32qHh2nHDA2KjZV5sy3 - Week 44: weeklyHours=18.0
+ Employee o32qHh2nHDA2KjZV5sy3 - Monthly Total: 145.0
+ Employee skFYTuoJzIRtjAtUYD9A (etat: 1) limits: dailyMax=10, weeklyMax=40, monthlyMax=160
+ Employee skFYTuoJzIRtjAtUYD9A - Day 1: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 2: dailyHours=8.8
+ Employee skFYTuoJzIRtjAtUYD9A - Day 3: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 4: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 5: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 6: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 7: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 8: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 9: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 10: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 11: dailyHours=8.8
+ Employee skFYTuoJzIRtjAtUYD9A - Day 12: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 13: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 14: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 15: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 16: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 17: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 18: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 19: dailyHours=10.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 20: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 21: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 22: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 23: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 24: dailyHours=8.8
+ Employee skFYTuoJzIRtjAtUYD9A - Day 25: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 26: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 27: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 28: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 29: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 30: dailyHours=9.0
+ Employee skFYTuoJzIRtjAtUYD9A - Day 31: dailyHours=0.0
+ Employee skFYTuoJzIRtjAtUYD9A - Week 40: weeklyHours=17.8
+ Employee skFYTuoJzIRtjAtUYD9A - Week 41: weeklyHours=35.8
+ Employee skFYTuoJzIRtjAtUYD9A - Week 42: weeklyHours=37.0
+ Employee skFYTuoJzIRtjAtUYD9A - Week 43: weeklyHours=35.8
+ Employee skFYTuoJzIRtjAtUYD9A - Week 44: weeklyHours=18.0
+ Employee skFYTuoJzIRtjAtUYD9A - Monthly Total: 144.3
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 1 (2025-10-01T03:15:00.000Z - 2025-10-01T12:15:00.000Z). End hour: 14, End day: 1
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 3 (2025-10-03T12:00:00.000Z - 2025-10-03T20:45:00.000Z). End hour: 22, End day: 3
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 6 (2025-10-06T03:15:00.000Z - 2025-10-06T12:15:00.000Z). End hour: 14, End day: 6
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 8 (2025-10-08T12:00:00.000Z - 2025-10-08T21:45:00.000Z). End hour: 23, End day: 8
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 11 (2025-10-11T03:15:00.000Z - 2025-10-11T12:15:00.000Z). End hour: 14, End day: 11
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 13 (2025-10-13T12:00:00.000Z - 2025-10-13T20:45:00.000Z). End hour: 22, End day: 13
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 16 (2025-10-16T03:15:00.000Z - 2025-10-16T12:15:00.000Z). End hour: 14, End day: 16
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 18 (2025-10-18T12:00:00.000Z - 2025-10-18T20:45:00.000Z). End hour: 22, End day: 18
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 21 (2025-10-21T03:15:00.000Z - 2025-10-21T12:15:00.000Z). End hour: 14, End day: 21
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 23 (2025-10-23T12:00:00.000Z - 2025-10-23T20:45:00.000Z). End hour: 22, End day: 23
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 26 (2025-10-26T04:15:00.000Z - 2025-10-26T14:15:00.000Z). End hour: 15, End day: 26
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 28 (2025-10-28T13:00:00.000Z - 2025-10-28T21:45:00.000Z). End hour: 22, End day: 28
+ Employee 8aGQ0oJ2eV5Zs3QZtgYp, Shift on day 31 (2025-10-31T04:15:00.000Z - 2025-10-31T13:15:00.000Z). End hour: 14, End day: 31
+ Employee 91rLAAVuur7RNNtcyeVS, Shift on day 1 (2025-10-01T03:15:00.000Z - 2025-10-01T12:15:00.000Z). End hour: 14, End day: 1
+ Employee 91rLAAVuur7RNNtcyeVS, Shift on day 3 (2025-10-03T03:15:00.000Z - 2025-10-03T12:15:00.000Z). End hour: 14, End day: 3
+ Employee 91rLAAVuur7RNNtcyeVS, Shift on day 4 (2025-10-04T12:00:00.000Z - 2025-10-04T20:45:00.000Z). End hour: 22, End day: 4
+ Employee 91rLAAVuur7RNNtcyeVS, Shift on day 6 (2025-10-06T03:15:00.000Z - 2025-10-06T12:15:00.000Z). End hour: 14, End day: 6
+ Employee 91rLAAVuur7RNNtcyeVS, Shift on day 8 (2025-10-08T03:15:00.000Z - 2025-10-08T12:15:00.000Z). End hour: 14, End day: 8
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 10 (2025-10-10T07:00:00.000Z - 2025-10-10T16:00:00.000Z). End hour: 18, End day: 10
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 12 (2025-10-12T03:15:00.000Z - 2025-10-12T13:15:00.000Z). End hour: 15, End day: 12
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 13 (2025-10-13T12:00:00.000Z - 2025-10-13T20:45:00.000Z). End hour: 22, End day: 13
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 15 (2025-10-15T12:00:00.000Z - 2025-10-15T21:45:00.000Z). End hour: 23, End day: 15
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 17 (2025-10-17T12:00:00.000Z - 2025-10-17T20:45:00.000Z). End hour: 22, End day: 17
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 19 (2025-10-19T07:00:00.000Z - 2025-10-19T16:00:00.000Z). End hour: 18, End day: 19
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 21 (2025-10-21T03:15:00.000Z - 2025-10-21T12:15:00.000Z). End hour: 14, End day: 21
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 23 (2025-10-23T03:15:00.000Z - 2025-10-23T12:15:00.000Z). End hour: 14, End day: 23
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 25 (2025-10-25T03:15:00.000Z - 2025-10-25T12:15:00.000Z). End hour: 14, End day: 25
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 26 (2025-10-26T13:00:00.000Z - 2025-10-26T23:00:00.000Z). End hour: 0, End day: 27
+logger.ts:4 Night shift detected for employee 91rLAAVuur7RNNtcyeVS ending on day 27 before 6 AM.
+logger.ts:4 Checking next day (28) for employee 91rLAAVuur7RNNtcyeVS in month 10.
+logger.ts:4 Night shift violation found for employee 91rLAAVuur7RNNtcyeVS on day 28.
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 28 (2025-10-28T08:00:00.000Z - 2025-10-28T17:00:00.000Z). End hour: 18, End day: 28
+logger.ts:4 Employee 91rLAAVuur7RNNtcyeVS, Shift on day 30 (2025-10-30T08:00:00.000Z - 2025-10-30T17:00:00.000Z). End hour: 18, End day: 30
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 2 (2025-10-02T03:15:00.000Z - 2025-10-02T12:15:00.000Z). End hour: 14, End day: 2
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 4 (2025-10-04T12:00:00.000Z - 2025-10-04T20:45:00.000Z). End hour: 22, End day: 4
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 7 (2025-10-07T03:15:00.000Z - 2025-10-07T12:15:00.000Z). End hour: 14, End day: 7
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 9 (2025-10-09T12:00:00.000Z - 2025-10-09T20:45:00.000Z). End hour: 22, End day: 9
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 12 (2025-10-12T03:15:00.000Z - 2025-10-12T13:15:00.000Z). End hour: 15, End day: 12
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 14 (2025-10-14T12:00:00.000Z - 2025-10-14T20:45:00.000Z). End hour: 22, End day: 14
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 17 (2025-10-17T03:15:00.000Z - 2025-10-17T12:15:00.000Z). End hour: 14, End day: 17
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 19 (2025-10-19T12:00:00.000Z - 2025-10-19T22:00:00.000Z). End hour: 0, End day: 20
+logger.ts:4 Night shift detected for employee 9TuQ2D7K3k7lSZmHZ2eL ending on day 20 before 6 AM.
+logger.ts:4 Checking next day (21) for employee 9TuQ2D7K3k7lSZmHZ2eL in month 10.
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 22 (2025-10-22T03:15:00.000Z - 2025-10-22T12:15:00.000Z). End hour: 14, End day: 22
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 24 (2025-10-24T12:00:00.000Z - 2025-10-24T20:45:00.000Z). End hour: 22, End day: 24
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 27 (2025-10-27T04:15:00.000Z - 2025-10-27T13:15:00.000Z). End hour: 14, End day: 27
+logger.ts:4 Employee 9TuQ2D7K3k7lSZmHZ2eL, Shift on day 29 (2025-10-29T13:00:00.000Z - 2025-10-29T22:45:00.000Z). End hour: 23, End day: 29
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 1 (2025-10-01T03:15:00.000Z - 2025-10-01T12:15:00.000Z). End hour: 14, End day: 1
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 3 (2025-10-03T03:15:00.000Z - 2025-10-03T12:15:00.000Z). End hour: 14, End day: 3
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 4 (2025-10-04T12:00:00.000Z - 2025-10-04T20:45:00.000Z). End hour: 22, End day: 4
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 6 (2025-10-06T07:00:00.000Z - 2025-10-06T16:00:00.000Z). End hour: 18, End day: 6
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 8 (2025-10-08T07:00:00.000Z - 2025-10-08T16:00:00.000Z). End hour: 18, End day: 8
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 10 (2025-10-10T03:15:00.000Z - 2025-10-10T12:15:00.000Z). End hour: 14, End day: 10
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 12 (2025-10-12T03:15:00.000Z - 2025-10-12T13:15:00.000Z). End hour: 15, End day: 12
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 14 (2025-10-14T03:15:00.000Z - 2025-10-14T12:15:00.000Z). End hour: 14, End day: 14
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 16 (2025-10-16T03:15:00.000Z - 2025-10-16T12:15:00.000Z). End hour: 14, End day: 16
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 17 (2025-10-17T12:00:00.000Z - 2025-10-17T20:45:00.000Z). End hour: 22, End day: 17
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 19 (2025-10-19T07:00:00.000Z - 2025-10-19T16:00:00.000Z). End hour: 18, End day: 19
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 21 (2025-10-21T03:15:00.000Z - 2025-10-21T12:15:00.000Z). End hour: 14, End day: 21
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 23 (2025-10-23T03:15:00.000Z - 2025-10-23T12:15:00.000Z). End hour: 14, End day: 23
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 25 (2025-10-25T03:15:00.000Z - 2025-10-25T12:15:00.000Z). End hour: 14, End day: 25
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 26 (2025-10-26T13:00:00.000Z - 2025-10-26T23:00:00.000Z). End hour: 0, End day: 27
+logger.ts:4 Night shift detected for employee FbZpj0bmomo1YLQowlV9 ending on day 27 before 6 AM.
+logger.ts:4 Checking next day (28) for employee FbZpj0bmomo1YLQowlV9 in month 10.
+logger.ts:4 Night shift violation found for employee FbZpj0bmomo1YLQowlV9 on day 28.
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 28 (2025-10-28T13:00:00.000Z - 2025-10-28T21:45:00.000Z). End hour: 22, End day: 28
+logger.ts:4 Employee FbZpj0bmomo1YLQowlV9, Shift on day 30 (2025-10-30T13:00:00.000Z - 2025-10-30T21:45:00.000Z). End hour: 22, End day: 30
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 1 (2025-10-01T03:15:00.000Z - 2025-10-01T12:15:00.000Z). End hour: 14, End day: 1
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 3 (2025-10-03T07:00:00.000Z - 2025-10-03T16:00:00.000Z). End hour: 18, End day: 3
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 5 (2025-10-05T03:15:00.000Z - 2025-10-05T13:15:00.000Z). End hour: 15, End day: 5
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 6 (2025-10-06T12:00:00.000Z - 2025-10-06T20:45:00.000Z). End hour: 22, End day: 6
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 8 (2025-10-08T12:00:00.000Z - 2025-10-08T21:45:00.000Z). End hour: 23, End day: 8
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 10 (2025-10-10T12:00:00.000Z - 2025-10-10T20:45:00.000Z). End hour: 22, End day: 10
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 12 (2025-10-12T07:00:00.000Z - 2025-10-12T16:00:00.000Z). End hour: 18, End day: 12
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 14 (2025-10-14T03:15:00.000Z - 2025-10-14T12:15:00.000Z). End hour: 14, End day: 14
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 16 (2025-10-16T03:15:00.000Z - 2025-10-16T12:15:00.000Z). End hour: 14, End day: 16
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 18 (2025-10-18T03:15:00.000Z - 2025-10-18T12:15:00.000Z). End hour: 14, End day: 18
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 19 (2025-10-19T12:00:00.000Z - 2025-10-19T22:00:00.000Z). End hour: 0, End day: 20
+logger.ts:4 Night shift detected for employee KvfVA4bG2JIfclqmS2E6 ending on day 20 before 6 AM.
+logger.ts:4 Checking next day (21) for employee KvfVA4bG2JIfclqmS2E6 in month 10.
+logger.ts:4 Night shift violation found for employee KvfVA4bG2JIfclqmS2E6 on day 21.
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 21 (2025-10-21T07:00:00.000Z - 2025-10-21T16:00:00.000Z). End hour: 18, End day: 21
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 23 (2025-10-23T07:00:00.000Z - 2025-10-23T16:00:00.000Z). End hour: 18, End day: 23
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 25 (2025-10-25T03:15:00.000Z - 2025-10-25T12:15:00.000Z). End hour: 14, End day: 25
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 27 (2025-10-27T04:15:00.000Z - 2025-10-27T13:15:00.000Z). End hour: 14, End day: 27
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 29 (2025-10-29T04:15:00.000Z - 2025-10-29T13:15:00.000Z). End hour: 14, End day: 29
+logger.ts:4 Employee KvfVA4bG2JIfclqmS2E6, Shift on day 31 (2025-10-31T04:15:00.000Z - 2025-10-31T13:15:00.000Z). End hour: 14, End day: 31
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 1 (2025-10-01T07:00:00.000Z - 2025-10-01T16:00:00.000Z). End hour: 18, End day: 1
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 3 (2025-10-03T03:15:00.000Z - 2025-10-03T12:15:00.000Z). End hour: 14, End day: 3
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 5 (2025-10-05T03:15:00.000Z - 2025-10-05T13:15:00.000Z). End hour: 15, End day: 5
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 7 (2025-10-07T03:15:00.000Z - 2025-10-07T12:15:00.000Z). End hour: 14, End day: 7
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 9 (2025-10-09T03:15:00.000Z - 2025-10-09T12:15:00.000Z). End hour: 14, End day: 9
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 10 (2025-10-10T12:00:00.000Z - 2025-10-10T20:45:00.000Z). End hour: 22, End day: 10
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 12 (2025-10-12T07:00:00.000Z - 2025-10-12T16:00:00.000Z). End hour: 18, End day: 12
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 14 (2025-10-14T03:15:00.000Z - 2025-10-14T12:15:00.000Z). End hour: 14, End day: 14
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 16 (2025-10-16T03:15:00.000Z - 2025-10-16T12:15:00.000Z). End hour: 14, End day: 16
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 18 (2025-10-18T03:15:00.000Z - 2025-10-18T12:15:00.000Z). End hour: 14, End day: 18
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 19 (2025-10-19T12:00:00.000Z - 2025-10-19T22:00:00.000Z). End hour: 0, End day: 20
+logger.ts:4 Night shift detected for employee SY63aJVjxcLA3IFIurG1 ending on day 20 before 6 AM.
+logger.ts:4 Checking next day (21) for employee SY63aJVjxcLA3IFIurG1 in month 10.
+logger.ts:4 Night shift violation found for employee SY63aJVjxcLA3IFIurG1 on day 21.
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 21 (2025-10-21T12:00:00.000Z - 2025-10-21T20:45:00.000Z). End hour: 22, End day: 21
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 23 (2025-10-23T12:00:00.000Z - 2025-10-23T20:45:00.000Z). End hour: 22, End day: 23
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 25 (2025-10-25T07:00:00.000Z - 2025-10-25T16:00:00.000Z). End hour: 18, End day: 25
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 27 (2025-10-27T04:15:00.000Z - 2025-10-27T13:15:00.000Z). End hour: 14, End day: 27
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 29 (2025-10-29T04:15:00.000Z - 2025-10-29T13:15:00.000Z). End hour: 14, End day: 29
+logger.ts:4 Employee SY63aJVjxcLA3IFIurG1, Shift on day 31 (2025-10-31T04:15:00.000Z - 2025-10-31T13:15:00.000Z). End hour: 14, End day: 31
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 1 (2025-10-01T12:00:00.000Z - 2025-10-01T21:45:00.000Z). End hour: 23, End day: 1
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 3 (2025-10-03T12:00:00.000Z - 2025-10-03T20:45:00.000Z). End hour: 22, End day: 3
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 5 (2025-10-05T07:00:00.000Z - 2025-10-05T16:00:00.000Z). End hour: 18, End day: 5
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 7 (2025-10-07T03:15:00.000Z - 2025-10-07T12:15:00.000Z). End hour: 14, End day: 7
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 9 (2025-10-09T03:15:00.000Z - 2025-10-09T12:15:00.000Z). End hour: 14, End day: 9
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 11 (2025-10-11T03:15:00.000Z - 2025-10-11T12:15:00.000Z). End hour: 14, End day: 11
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 12 (2025-10-12T12:00:00.000Z - 2025-10-12T22:00:00.000Z). End hour: 0, End day: 13
+logger.ts:4 Night shift detected for employee Wn3bX3lovARoUERkIze6 ending on day 13 before 6 AM.
+logger.ts:4 Checking next day (14) for employee Wn3bX3lovARoUERkIze6 in month 10.
+logger.ts:4 Night shift violation found for employee Wn3bX3lovARoUERkIze6 on day 14.
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 14 (2025-10-14T07:00:00.000Z - 2025-10-14T16:00:00.000Z). End hour: 18, End day: 14
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 16 (2025-10-16T07:00:00.000Z - 2025-10-16T16:00:00.000Z). End hour: 18, End day: 16
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 18 (2025-10-18T03:15:00.000Z - 2025-10-18T12:15:00.000Z). End hour: 14, End day: 18
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 20 (2025-10-20T03:15:00.000Z - 2025-10-20T12:15:00.000Z). End hour: 14, End day: 20
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 22 (2025-10-22T03:15:00.000Z - 2025-10-22T12:15:00.000Z). End hour: 14, End day: 22
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 24 (2025-10-24T03:15:00.000Z - 2025-10-24T12:15:00.000Z). End hour: 14, End day: 24
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 25 (2025-10-25T12:00:00.000Z - 2025-10-25T20:45:00.000Z). End hour: 22, End day: 25
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 27 (2025-10-27T04:15:00.000Z - 2025-10-27T13:15:00.000Z). End hour: 14, End day: 27
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 29 (2025-10-29T04:15:00.000Z - 2025-10-29T13:15:00.000Z). End hour: 14, End day: 29
+logger.ts:4 Employee Wn3bX3lovARoUERkIze6, Shift on day 31 (2025-10-31T04:15:00.000Z - 2025-10-31T13:15:00.000Z). End hour: 14, End day: 31
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 2 (2025-10-02T03:15:00.000Z - 2025-10-02T12:15:00.000Z). End hour: 14, End day: 2
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 3 (2025-10-03T12:00:00.000Z - 2025-10-03T20:45:00.000Z). End hour: 22, End day: 3
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 5 (2025-10-05T07:00:00.000Z - 2025-10-05T16:00:00.000Z). End hour: 18, End day: 5
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 7 (2025-10-07T03:15:00.000Z - 2025-10-07T12:15:00.000Z). End hour: 14, End day: 7
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 9 (2025-10-09T03:15:00.000Z - 2025-10-09T12:15:00.000Z). End hour: 14, End day: 9
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 11 (2025-10-11T03:15:00.000Z - 2025-10-11T12:15:00.000Z). End hour: 14, End day: 11
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 12 (2025-10-12T12:00:00.000Z - 2025-10-12T22:00:00.000Z). End hour: 0, End day: 13
+logger.ts:4 Night shift detected for employee YHoUl4eYQaSUGkqEKSi9 ending on day 13 before 6 AM.
+logger.ts:4 Checking next day (14) for employee YHoUl4eYQaSUGkqEKSi9 in month 10.
+logger.ts:4 Night shift violation found for employee YHoUl4eYQaSUGkqEKSi9 on day 14.
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 14 (2025-10-14T12:00:00.000Z - 2025-10-14T20:45:00.000Z). End hour: 22, End day: 14
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 16 (2025-10-16T12:00:00.000Z - 2025-10-16T20:45:00.000Z). End hour: 22, End day: 16
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 18 (2025-10-18T07:00:00.000Z - 2025-10-18T16:00:00.000Z). End hour: 18, End day: 18
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 20 (2025-10-20T03:15:00.000Z - 2025-10-20T12:15:00.000Z). End hour: 14, End day: 20
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 22 (2025-10-22T03:15:00.000Z - 2025-10-22T12:15:00.000Z). End hour: 14, End day: 22
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 24 (2025-10-24T03:15:00.000Z - 2025-10-24T12:15:00.000Z). End hour: 14, End day: 24
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 25 (2025-10-25T12:00:00.000Z - 2025-10-25T20:45:00.000Z). End hour: 22, End day: 25
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 27 (2025-10-27T08:00:00.000Z - 2025-10-27T17:00:00.000Z). End hour: 18, End day: 27
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 29 (2025-10-29T08:00:00.000Z - 2025-10-29T17:00:00.000Z). End hour: 18, End day: 29
+logger.ts:4 Employee YHoUl4eYQaSUGkqEKSi9, Shift on day 31 (2025-10-31T08:00:00.000Z - 2025-10-31T17:00:00.000Z). End hour: 18, End day: 31
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 1 (2025-10-01T12:00:00.000Z - 2025-10-01T21:45:00.000Z). End hour: 23, End day: 1
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 4 (2025-10-04T03:15:00.000Z - 2025-10-04T12:15:00.000Z). End hour: 14, End day: 4
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 6 (2025-10-06T12:00:00.000Z - 2025-10-06T20:45:00.000Z). End hour: 22, End day: 6
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 9 (2025-10-09T03:15:00.000Z - 2025-10-09T12:15:00.000Z). End hour: 14, End day: 9
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 11 (2025-10-11T12:00:00.000Z - 2025-10-11T20:45:00.000Z). End hour: 22, End day: 11
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 14 (2025-10-14T03:15:00.000Z - 2025-10-14T12:15:00.000Z). End hour: 14, End day: 14
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 16 (2025-10-16T12:00:00.000Z - 2025-10-16T20:45:00.000Z). End hour: 22, End day: 16
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 19 (2025-10-19T03:15:00.000Z - 2025-10-19T13:15:00.000Z). End hour: 15, End day: 19
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 21 (2025-10-21T12:00:00.000Z - 2025-10-21T20:45:00.000Z). End hour: 22, End day: 21
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 24 (2025-10-24T03:15:00.000Z - 2025-10-24T12:15:00.000Z). End hour: 14, End day: 24
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 26 (2025-10-26T13:00:00.000Z - 2025-10-26T23:00:00.000Z). End hour: 0, End day: 27
+logger.ts:4 Night shift detected for employee aa8BPkoyRRBviK0z0oFR ending on day 27 before 6 AM.
+logger.ts:4 Checking next day (28) for employee aa8BPkoyRRBviK0z0oFR in month 10.
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 29 (2025-10-29T04:15:00.000Z - 2025-10-29T13:15:00.000Z). End hour: 14, End day: 29
+logger.ts:4 Employee aa8BPkoyRRBviK0z0oFR, Shift on day 31 (2025-10-31T13:00:00.000Z - 2025-10-31T21:45:00.000Z). End hour: 22, End day: 31
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 2 (2025-10-02T12:00:00.000Z - 2025-10-02T20:45:00.000Z). End hour: 22, End day: 2
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 5 (2025-10-05T03:15:00.000Z - 2025-10-05T13:15:00.000Z). End hour: 15, End day: 5
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 7 (2025-10-07T12:00:00.000Z - 2025-10-07T20:45:00.000Z). End hour: 22, End day: 7
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 10 (2025-10-10T03:15:00.000Z - 2025-10-10T12:15:00.000Z). End hour: 14, End day: 10
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 12 (2025-10-12T12:00:00.000Z - 2025-10-12T22:00:00.000Z). End hour: 0, End day: 13
+logger.ts:4 Night shift detected for employee dyjvRxsS2Nld5j7k3lWT ending on day 13 before 6 AM.
+logger.ts:4 Checking next day (14) for employee dyjvRxsS2Nld5j7k3lWT in month 10.
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 15 (2025-10-15T03:15:00.000Z - 2025-10-15T12:15:00.000Z). End hour: 14, End day: 15
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 17 (2025-10-17T12:00:00.000Z - 2025-10-17T20:45:00.000Z). End hour: 22, End day: 17
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 20 (2025-10-20T03:15:00.000Z - 2025-10-20T12:15:00.000Z). End hour: 14, End day: 20
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 22 (2025-10-22T12:00:00.000Z - 2025-10-22T21:45:00.000Z). End hour: 23, End day: 22
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 25 (2025-10-25T03:15:00.000Z - 2025-10-25T12:15:00.000Z). End hour: 14, End day: 25
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 27 (2025-10-27T13:00:00.000Z - 2025-10-27T21:45:00.000Z). End hour: 22, End day: 27
+logger.ts:4 Employee dyjvRxsS2Nld5j7k3lWT, Shift on day 30 (2025-10-30T04:15:00.000Z - 2025-10-30T13:15:00.000Z). End hour: 14, End day: 30
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 3 (2025-10-03T03:15:00.000Z - 2025-10-03T12:15:00.000Z). End hour: 14, End day: 3
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 5 (2025-10-05T12:00:00.000Z - 2025-10-05T22:00:00.000Z). End hour: 0, End day: 6
+logger.ts:4 Night shift detected for employee eyZ3yGcGuIrjH7Fi3Zqw ending on day 6 before 6 AM.
+logger.ts:4 Checking next day (7) for employee eyZ3yGcGuIrjH7Fi3Zqw in month 10.
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 8 (2025-10-08T03:15:00.000Z - 2025-10-08T12:15:00.000Z). End hour: 14, End day: 8
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 10 (2025-10-10T12:00:00.000Z - 2025-10-10T20:45:00.000Z). End hour: 22, End day: 10
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 13 (2025-10-13T03:15:00.000Z - 2025-10-13T12:15:00.000Z). End hour: 14, End day: 13
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 15 (2025-10-15T12:00:00.000Z - 2025-10-15T21:45:00.000Z). End hour: 23, End day: 15
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 18 (2025-10-18T03:15:00.000Z - 2025-10-18T12:15:00.000Z). End hour: 14, End day: 18
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 20 (2025-10-20T12:00:00.000Z - 2025-10-20T20:45:00.000Z). End hour: 22, End day: 20
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 23 (2025-10-23T03:15:00.000Z - 2025-10-23T12:15:00.000Z). End hour: 14, End day: 23
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 25 (2025-10-25T12:00:00.000Z - 2025-10-25T20:45:00.000Z). End hour: 22, End day: 25
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 28 (2025-10-28T04:15:00.000Z - 2025-10-28T13:15:00.000Z). End hour: 14, End day: 28
+logger.ts:4 Employee eyZ3yGcGuIrjH7Fi3Zqw, Shift on day 30 (2025-10-30T13:00:00.000Z - 2025-10-30T21:45:00.000Z). End hour: 22, End day: 30
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 2 (2025-10-02T03:15:00.000Z - 2025-10-02T12:15:00.000Z). End hour: 14, End day: 2
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 4 (2025-10-04T03:15:00.000Z - 2025-10-04T12:15:00.000Z). End hour: 14, End day: 4
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 5 (2025-10-05T12:00:00.000Z - 2025-10-05T22:00:00.000Z). End hour: 0, End day: 6
+logger.ts:4 Night shift detected for employee f5kaa8pSiBtlWU1Wm1ds ending on day 6 before 6 AM.
+logger.ts:4 Checking next day (7) for employee f5kaa8pSiBtlWU1Wm1ds in month 10.
+logger.ts:4 Night shift violation found for employee f5kaa8pSiBtlWU1Wm1ds on day 7.
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 7 (2025-10-07T07:00:00.000Z - 2025-10-07T16:00:00.000Z). End hour: 18, End day: 7
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 9 (2025-10-09T07:00:00.000Z - 2025-10-09T16:00:00.000Z). End hour: 18, End day: 9
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 11 (2025-10-11T03:15:00.000Z - 2025-10-11T12:15:00.000Z). End hour: 14, End day: 11
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 13 (2025-10-13T03:15:00.000Z - 2025-10-13T12:15:00.000Z). End hour: 14, End day: 13
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 15 (2025-10-15T03:15:00.000Z - 2025-10-15T12:15:00.000Z). End hour: 14, End day: 15
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 17 (2025-10-17T03:15:00.000Z - 2025-10-17T12:15:00.000Z). End hour: 14, End day: 17
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 18 (2025-10-18T12:00:00.000Z - 2025-10-18T20:45:00.000Z). End hour: 22, End day: 18
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 20 (2025-10-20T03:15:00.000Z - 2025-10-20T12:15:00.000Z). End hour: 14, End day: 20
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 22 (2025-10-22T03:15:00.000Z - 2025-10-22T12:15:00.000Z). End hour: 14, End day: 22
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 24 (2025-10-24T03:15:00.000Z - 2025-10-24T12:15:00.000Z). End hour: 14, End day: 24
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 26 (2025-10-26T04:15:00.000Z - 2025-10-26T14:15:00.000Z). End hour: 15, End day: 26
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 27 (2025-10-27T13:00:00.000Z - 2025-10-27T21:45:00.000Z). End hour: 22, End day: 27
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 29 (2025-10-29T13:00:00.000Z - 2025-10-29T22:45:00.000Z). End hour: 23, End day: 29
+logger.ts:4 Employee f5kaa8pSiBtlWU1Wm1ds, Shift on day 31 (2025-10-31T13:00:00.000Z - 2025-10-31T21:45:00.000Z). End hour: 22, End day: 31
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 2 (2025-10-02T03:15:00.000Z - 2025-10-02T12:15:00.000Z). End hour: 14, End day: 2
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 4 (2025-10-04T03:15:00.000Z - 2025-10-04T12:15:00.000Z). End hour: 14, End day: 4
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 5 (2025-10-05T12:00:00.000Z - 2025-10-05T22:00:00.000Z). End hour: 0, End day: 6
+logger.ts:4 Night shift detected for employee jD9oKelbEwH1IwymhAdm ending on day 6 before 6 AM.
+logger.ts:4 Checking next day (7) for employee jD9oKelbEwH1IwymhAdm in month 10.
+logger.ts:4 Night shift violation found for employee jD9oKelbEwH1IwymhAdm on day 7.
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 7 (2025-10-07T12:00:00.000Z - 2025-10-07T20:45:00.000Z). End hour: 22, End day: 7
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 9 (2025-10-09T12:00:00.000Z - 2025-10-09T20:45:00.000Z). End hour: 22, End day: 9
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 11 (2025-10-11T07:00:00.000Z - 2025-10-11T16:00:00.000Z). End hour: 18, End day: 11
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 13 (2025-10-13T03:15:00.000Z - 2025-10-13T12:15:00.000Z). End hour: 14, End day: 13
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 15 (2025-10-15T03:15:00.000Z - 2025-10-15T12:15:00.000Z). End hour: 14, End day: 15
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 17 (2025-10-17T03:15:00.000Z - 2025-10-17T12:15:00.000Z). End hour: 14, End day: 17
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 18 (2025-10-18T12:00:00.000Z - 2025-10-18T20:45:00.000Z). End hour: 22, End day: 18
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 20 (2025-10-20T07:00:00.000Z - 2025-10-20T16:00:00.000Z). End hour: 18, End day: 20
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 22 (2025-10-22T07:00:00.000Z - 2025-10-22T16:00:00.000Z). End hour: 18, End day: 22
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 24 (2025-10-24T07:00:00.000Z - 2025-10-24T16:00:00.000Z). End hour: 18, End day: 24
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 26 (2025-10-26T04:15:00.000Z - 2025-10-26T14:15:00.000Z). End hour: 15, End day: 26
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 28 (2025-10-28T04:15:00.000Z - 2025-10-28T13:15:00.000Z). End hour: 14, End day: 28
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 30 (2025-10-30T04:15:00.000Z - 2025-10-30T13:15:00.000Z). End hour: 14, End day: 30
+logger.ts:4 Employee jD9oKelbEwH1IwymhAdm, Shift on day 31 (2025-10-31T13:00:00.000Z - 2025-10-31T21:45:00.000Z). End hour: 22, End day: 31
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 2 (2025-10-02T07:00:00.000Z - 2025-10-02T16:00:00.000Z). End hour: 18, End day: 2
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 4 (2025-10-04T03:15:00.000Z - 2025-10-04T12:15:00.000Z). End hour: 14, End day: 4
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 6 (2025-10-06T03:15:00.000Z - 2025-10-06T12:15:00.000Z). End hour: 14, End day: 6
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 8 (2025-10-08T03:15:00.000Z - 2025-10-08T12:15:00.000Z). End hour: 14, End day: 8
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 10 (2025-10-10T03:15:00.000Z - 2025-10-10T12:15:00.000Z). End hour: 14, End day: 10
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 11 (2025-10-11T12:00:00.000Z - 2025-10-11T20:45:00.000Z). End hour: 22, End day: 11
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 13 (2025-10-13T03:15:00.000Z - 2025-10-13T12:15:00.000Z). End hour: 14, End day: 13
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 15 (2025-10-15T03:15:00.000Z - 2025-10-15T12:15:00.000Z). End hour: 14, End day: 15
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 17 (2025-10-17T03:15:00.000Z - 2025-10-17T12:15:00.000Z). End hour: 14, End day: 17
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 19 (2025-10-19T03:15:00.000Z - 2025-10-19T13:15:00.000Z). End hour: 15, End day: 19
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 20 (2025-10-20T12:00:00.000Z - 2025-10-20T20:45:00.000Z). End hour: 22, End day: 20
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 22 (2025-10-22T12:00:00.000Z - 2025-10-22T21:45:00.000Z). End hour: 23, End day: 22
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 24 (2025-10-24T12:00:00.000Z - 2025-10-24T20:45:00.000Z). End hour: 22, End day: 24
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 26 (2025-10-26T08:00:00.000Z - 2025-10-26T17:00:00.000Z). End hour: 18, End day: 26
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 28 (2025-10-28T04:15:00.000Z - 2025-10-28T13:15:00.000Z). End hour: 14, End day: 28
+logger.ts:4 Employee o32qHh2nHDA2KjZV5sy3, Shift on day 30 (2025-10-30T04:15:00.000Z - 2025-10-30T13:15:00.000Z). End hour: 14, End day: 30
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 2 (2025-10-02T12:00:00.000Z - 2025-10-02T20:45:00.000Z). End hour: 22, End day: 2
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 4 (2025-10-04T07:00:00.000Z - 2025-10-04T16:00:00.000Z). End hour: 18, End day: 4
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 6 (2025-10-06T03:15:00.000Z - 2025-10-06T12:15:00.000Z). End hour: 14, End day: 6
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 8 (2025-10-08T03:15:00.000Z - 2025-10-08T12:15:00.000Z). End hour: 14, End day: 8
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 10 (2025-10-10T03:15:00.000Z - 2025-10-10T12:15:00.000Z). End hour: 14, End day: 10
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 11 (2025-10-11T12:00:00.000Z - 2025-10-11T20:45:00.000Z). End hour: 22, End day: 11
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 13 (2025-10-13T07:00:00.000Z - 2025-10-13T16:00:00.000Z). End hour: 18, End day: 13
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 15 (2025-10-15T07:00:00.000Z - 2025-10-15T16:00:00.000Z). End hour: 18, End day: 15
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 17 (2025-10-17T07:00:00.000Z - 2025-10-17T16:00:00.000Z). End hour: 18, End day: 17
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 19 (2025-10-19T03:15:00.000Z - 2025-10-19T13:15:00.000Z). End hour: 15, End day: 19
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 21 (2025-10-21T03:15:00.000Z - 2025-10-21T12:15:00.000Z). End hour: 14, End day: 21
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 23 (2025-10-23T03:15:00.000Z - 2025-10-23T12:15:00.000Z). End hour: 14, End day: 23
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 24 (2025-10-24T12:00:00.000Z - 2025-10-24T20:45:00.000Z). End hour: 22, End day: 24
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 26 (2025-10-26T08:00:00.000Z - 2025-10-26T17:00:00.000Z). End hour: 18, End day: 26
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 28 (2025-10-28T04:15:00.000Z - 2025-10-28T13:15:00.000Z). End hour: 14, End day: 28
+logger.ts:4 Employee skFYTuoJzIRtjAtUYD9A, Shift on day 30 (2025-10-30T04:15:00.000Z - 2025-10-30T13:15:00.000Z). End hour: 14, End day: 30
+
+
+ ✓ Starting...
+ ✓ Ready in 1352ms
+ ○ Compiling / ...
+ ✓ Compiled / in 4.2s
+ GET / 200 in 5261ms
+ ○ Compiling /schedule ...
+ ✓ Compiled /schedule in 1483ms
+ GET /schedule 200 in 1570ms
+ ○ Compiling /settings ...
+ ✓ Compiled /settings in 522ms
+ GET /settings 200 in 597ms
+ ✓ Compiled in 37ms
+ GET /settings 200 in 91ms
+ GET /settings 200 in 112ms
+ ✓ Compiled in 147ms
+ GET /settings 200 in 161ms
+ ✓ Compiled /favicon.ico in 244ms
+ GET /favicon.ico?favicon.7ed73651.ico 200 in 571ms
+
+ *  History restored 
+
+PS D:\graf\ladybirdgraf> pnpm dev
+
+> nextn@0.1.0 dev D:\graf\ladybirdgraf
+> next dev --turbopack -p 9002
+
+   ▲ Next.js 15.5.5 (Turbopack)
+   - Local:        http://localhost:9002
+   - Network:      http://192.168.0.28:9002
+   - Environments: .env.local, .env
+
+ ✓ Starting...
+ ✓ Ready in 1187ms
+ ○ Compiling / ...
+ ✓ Compiled / in 4s
+ GET / 200 in 5032ms
+ ✓ Compiled /favicon.ico in 256ms
+ GET /favicon.ico?favicon.7ed73651.ico 200 in 580ms
+ ○ Compiling /schedule ...
+ ✓ Compiled /schedule in 1523ms
+ GET /schedule 200 in 1612ms

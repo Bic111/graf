@@ -1,12 +1,30 @@
-import type { Employee, Schedule, ScheduleParameters, Shift, ScheduleTemplate, LeaveRequest } from './types';
+import * as FirebaseFirestore from 'firebase-admin/firestore';
+import type { Employee, Schedule, ScheduleParameters, Shift, ScheduleTemplate, LeaveRequest, ValidationConfig, EmploymentTypeLimit } from './types';
 
-// This file contains mock data for demonstration purposes.
-// In a real application, this data would be fetched from a database.
+import { Firestore } from 'firebase-admin/firestore';
+
+
+import { db as firestore } from '@/firebase/admin';
+
+// This file contains mock data and data fetching functions.
+
+
+
+/**
+ * Fetches all employment type limits from Firestore.
+ * @returns A promise that resolves to an array of employment type limits.
+ */
+export async function getEmploymentLimits(): Promise<EmploymentTypeLimit[]> {
+  const collectionRef = firestore.collection('employmentTypeLimits');
+  const querySnapshot = await collectionRef.get();
+  return querySnapshot.docs.map((doc: FirebaseFirestore.QueryDocumentSnapshot) => ({ id: doc.id, ...doc.data() } as EmploymentTypeLimit));
+}
+
 
 export const mockEmployees: Employee[] = [
-  { id: '1', firstName: 'Alicja', lastName: 'Johnson', role: 'Kierownik', skills: ['Nadzór', 'POS'], status: 'Aktywny', etat: 'Pełen' },
-  { id: '2', firstName: 'Bartosz', lastName: 'Williams', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 'Pełen' },
-  { id: '3', firstName: 'Cezary', lastName: 'Brown', role: 'Kasjer', skills: ['Obsługa klienta'], status: 'Aktywny', etat: '0,75' },
+  { id: '1', firstName: 'Alicja', lastName: 'Johnson', role: 'Kierownik', skills: ['Nadzór', 'POS'], status: 'Aktywny', etat: 1 },
+  { id: '2', firstName: 'Bartosz', lastName: 'Williams', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 1 },
+  { id: '3', firstName: 'Cezary', lastName: 'Brown', role: 'Kasjer', skills: ['Obsługa klienta'], status: 'Aktywny', etat: 0.75 },
 ];
 
 export const mockScheduleParameters: ScheduleParameters = {

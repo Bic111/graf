@@ -8,10 +8,11 @@
  * - AiOptimizationSuggestionsOutput - The return type for the aiOptimizationSuggestions function.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, createGenkitWithApiKey} from '@/ai/genkit';
 import {genkit, type GenkitOptions} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
+import { loadApiKey } from '@/lib/ai-guidelines';
 
 const AiOptimizationSuggestionsInputSchema = z.object({
   scheduleData: z
@@ -67,17 +68,25 @@ const aiOptimizationSuggestionsFlow = ai.defineFlow(
   },
   async input => {
     const { apiKey, ...promptData } = input;
-    
+
     let aiInstance = ai; // Use the global instance by default
 
-    // If an API key is provided, create a temporary, specific Genkit instance
-    if (apiKey) {
-      const options: GenkitOptions = {
-        plugins: [
-          googleAI({ apiKey: apiKey }),
-        ],
+    // Jeśli klucz API jest podany, użyj go
+    let keyToUse = apiKey;
+
+    // Jeśli nie ma klucza w input, spróbuj załadować z Firestore
+    if (!keyToUse) {
+      try {
+        keyToUse = await loadApiKey() || undefined;
+        console.log('[AI Optimization] Klucz API załadowany z Firestore:', !!keyToUse);
+      } catch (e) {
+        console.warn('[AI Optimization] Nie udało się załadować klucza z Firestore:', e);
       }
-      aiInstance = genkit(options);
+    }
+
+    // Jeśli mamy klucz API, utwórz nową instancję Genkit
+    if (keyToUse) {
+      aiInstance = createGenkitWithApiKey(keyToUse);
     }
     
     const {output} = await aiInstance.generate({

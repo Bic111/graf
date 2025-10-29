@@ -9,6 +9,7 @@ export interface FeatureFlags {
   // AI i generowanie grafiku
   enableAIInputV2: boolean;
   enableAIGeneration: boolean;
+  useMultiStageFlow: boolean; // NOWE: Multi-stage AI flow z streamingiem
   
   // Walidacja i auto-fix
   enableAutoFix: boolean;
@@ -39,6 +40,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // AI i generowanie grafiku - domyślnie włączone
   enableAIInputV2: true,
   enableAIGeneration: true,
+  useMultiStageFlow: false, // NOWE: Domyślnie wyłączone (safe rollout)
   
   // Walidacja i auto-fix - domyślnie włączone
   enableAutoFix: true,

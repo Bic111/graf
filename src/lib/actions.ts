@@ -4,9 +4,18 @@ import { generateSchedule } from "@/ai/flows/ai-schedule-generation";
 import { aiOptimizationSuggestions } from "@/ai/flows/ai-optimization-suggestions";
 import { runScheduleWorkflowChain } from "@/lib/workflows/schedule-workflow-chain";
 import { buildAIInputV2, convertAIOutputV2ToSchedule } from "@/lib/ai-input-builder";
-import { ScheduleParameters, Employee, LeaveRequest, Schedule, SickLeave, DailyShiftSettings, ShiftRow, ShiftSetting, EmploymentTypeLimit, EmployeeWithLimits, AIObjectives, DailySchedule, AIInputV2 } from "./types";
+import { ScheduleParameters, Employee, LeaveRequest, Schedule, SickLeave, DailyShiftSettings, ShiftRow, ShiftSetting, EmploymentTypeLimit, EmployeeWithLimits, AIObjectives, DailySchedule, AIInputV2, AIGuideline } from "./types";
 import { format, isValid, getDaysInMonth } from "date-fns";
-import type { ValidationConfig } from "@/lib/validation/types";
+import { getEmploymentLimits } from './data';
+import { loadGuidelines } from './ai-guidelines';
+import { ValidationConfig } from './validation/types';
+import { convertEtatToNumber } from './utils';
+
+// Domyślne limity zatrudnienia - fallback jeśli Firestore nie odpowiada
+const DEFAULT_EMPLOYMENT_LIMITS: EmploymentTypeLimit[] = [
+  { id: 'fullTime', etat: 1.0, dailyMax: 10, weeklyMax: 40, monthlyMax: 160, quarterlyMax: 480 },
+  { id: 'partTime', etat: 0.75, dailyMax: 8, weeklyMax: 30, monthlyMax: 120, quarterlyMax: 360 }
+];
 
 /**
  * Migruje stare ustawienia zmian (flat structure) do nowego formatu z wierszami
@@ -85,12 +94,12 @@ function convertNewToOldParams(newParams: ScheduleParameters) {
             // Dla każdej zmiany, zsumuj counts ze wszystkich wierszy
             employeeCounts[day] = {};
             shifts.forEach(shift => {
-                const counts = dailySettings.rows!.map(row => row[shift as keyof ShiftRow] as ShiftSetting).map(s => s.count);
+                const counts = dailySettings.rows!.map(row => (row as any)[shift as any] as ShiftSetting).map(s => s.count);
                 employeeCounts[day][shift] = counts;
 
                 // Pobierz godziny z pierwszego wiersza (domyślnie)
                 if (shiftTimes[shift] === undefined) {
-                    const firstShift = dailySettings.rows![0]?.[shift as keyof ShiftRow] as ShiftSetting;
+                    const firstShift = dailySettings.rows![0][shift as 'morning' | 'middle' | 'afternoon'];
                     if (firstShift) {
                         shiftTimes[shift] = {
                             start: firstShift.start,
@@ -125,68 +134,50 @@ function convertNewToOldParams(newParams: ScheduleParameters) {
     return { shiftTimes, employeeCounts, shiftRowsByDay };
 }
 
-const formatLeaveDates = (leave: (LeaveRequest | SickLeave)[]) => {
-    if (!leave) return [];
-    return leave.map(l => {
-        let startDate, endDate;
+const formatLeaveDates = (leave: (LeaveRequest | SickLeave)) => {
+    if (!leave) return null;
+    
+    let startDate, endDate;
 
-        // Handle Firebase Timestamp, string, or Date object
-        if (l.startDate && typeof (l.startDate as any).toDate === 'function') {
-            startDate = (l.startDate as any).toDate();
-        } else if (l.startDate) {
-            startDate = new Date(l.startDate as any);
-        } else {
-             console.warn(`Invalid start date type for leave ${l.id}:`, typeof l.startDate);
-             return null;
-        }
+    if (leave.startDate && typeof (leave.startDate as any).toDate === 'function') {
+        startDate = (leave.startDate as any).toDate();
+    } else if (leave.startDate) {
+        startDate = new Date(leave.startDate as any);
+    } else {
+         console.warn(`Invalid start date type for leave ${leave.id}:`, typeof leave.startDate);
+         return null;
+    }
 
-        if (l.endDate && typeof (l.endDate as any).toDate === 'function') {
-            endDate = (l.endDate as any).toDate();
-        } else if (l.endDate) {
-            endDate = new Date(l.endDate as any);
-        } else {
-             console.warn(`Invalid end date type for leave ${l.id}:`, typeof l.endDate);
-             return null;
-        }
+    if (leave.endDate && typeof (leave.endDate as any).toDate === 'function') {
+        endDate = (leave.endDate as any).toDate();
+    } else if (leave.endDate) {
+        endDate = new Date(leave.endDate as any);
+    } else {
+         console.warn(`Invalid end date type for leave ${leave.id}:`, typeof leave.endDate);
+         return null;
+    }
 
-        if (!isValid(startDate) || !isValid(endDate)) {
-            console.warn(`Invalid leave dates for employee ${l.employeeId}:`, l.startDate, l.endDate);
-            return null;
-        }
+    if (!isValid(startDate) || !isValid(endDate)) {
+        console.warn(`Invalid leave dates for employee ${leave.employeeId}:`, leave.startDate, leave.endDate);
+        return null;
+    }
 
-        return {
-            employeeId: l.employeeId,
-            start: format(startDate, 'yyyy-MM-dd'),
-            end: format(endDate, 'yyyy-MM-dd'),
-        }
-    }).filter((item): item is { employeeId: string; start: string; end: string; } => item !== null);
+    return {
+        employeeId: leave.employeeId,
+        start: format(startDate, 'yyyy-MM-dd'),
+        end: format(endDate, 'yyyy-MM-dd'),
+    }
 }
 
 /**
  * Mapuje limity etatu na pracowników, dopasowując po polu `etat`.
- * Konwertuje etat pracownika ('Pełen' → 1, '0,75' → 0.75) i znajduje odpowiedni limit.
  */
 function mapEmploymentLimitsToEmployees(
   employees: Employee[],
   limits: EmploymentTypeLimit[]
 ): EmployeeWithLimits[] {
   return employees.map(emp => {
-    // Konwersja etatu z formatu string ('Pełen', '0,75') na number (1, 0.75)
-    let etatNum: number;
-    if (emp.etat === 'Pełen') {
-      etatNum = 1;
-    } else if (emp.etat === '0,75') {
-      etatNum = 0.75;
-    } else {
-      // Fallback: próba parsowania jako liczba
-      const etatStr = String(emp.etat || '1');
-      etatNum = parseFloat(etatStr.replace(',', '.'));
-      if (isNaN(etatNum)) {
-        etatNum = 1; // Domyślnie pełen etat
-      }
-    }
-
-    // Znajdź odpowiedni limit dla danego etatu
+    const etatNum = convertEtatToNumber(emp.etat);
     const limit = limits.find(l => l.etat === etatNum);
 
     return {
@@ -211,9 +202,6 @@ export async function generateScheduleAction(
   const sickLeaveRaw = formData.get("sickLeave") as string;
   const month = formData.get("month") as string;
   const year = formData.get("year") as string;
-  const aiGuidelines = formData.get("aiGuidelines") as string;
-  const validationConfigRaw = formData.get("validationConfig") as string;
-  const employmentLimitsRaw = formData.get("employmentLimits") as string;
   const objectivesRaw = formData.get("objectives") as string;
 
   try {
@@ -225,34 +213,34 @@ export async function generateScheduleAction(
         return { schedule: null, suggestions: null, error: "Brak zdefiniowanych pracowników. Dodaj pracowników przed generowaniem grafiku." };
     }
 
-    // Pobierz limity etatu i zmapuj na pracowników
-    const employmentLimits: EmploymentTypeLimit[] = employmentLimitsRaw ? JSON.parse(employmentLimitsRaw) : [];
+    // Fetch config from Firestore z fallbackami
+    const [employmentLimits, aiGuidelines] = await Promise.all([
+        getEmploymentLimits().catch(e => {
+            console.warn('[Firestore] Błąd ładowania employmentLimits:', e);
+            return DEFAULT_EMPLOYMENT_LIMITS;
+        }),
+        loadGuidelines().catch(e => {
+            console.warn('[Firestore] Błąd ładowania aiGuidelines:', e);
+            return [];
+        })
+    ]);
+
     const employeesWithLimits = mapEmploymentLimitsToEmployees(employees, employmentLimits);
 
     const leaveRequests: LeaveRequest[] = leaveRequestsRaw ? JSON.parse(leaveRequestsRaw) : [];
     const sickLeave: SickLeave[] = sickLeaveRaw ? JSON.parse(sickLeaveRaw) : [];
-    const allAbsences = [...leaveRequests, ...sickLeave];
-
-    const formattedLeaveRequests = formatLeaveDates(allAbsences);
-
-    // Mapuj na format AIInput v2 z typem (leave | sick)
+    
     const absencesForAI = [
-      ...leaveRequests.map(l => {
-        const formatted = formatLeaveDates([l]);
-        return formatted.length > 0 ? { ...formatted[0], type: 'leave' as const } : null;
-      }),
-      ...sickLeave.map(l => {
-        const formatted = formatLeaveDates([l]);
-        return formatted.length > 0 ? { ...formatted[0], type: 'sick' as const } : null;
-      })
-    ].filter((item): item is { employeeId: string; start: string; end: string; type: 'leave' | 'sick' } => item !== null);
+        ...leaveRequests.map(l => ({ ...formatLeaveDates(l), type: 'leave' as const })),
+        ...sickLeave.map(l => ({ ...formatLeaveDates(l), type: 'sick' as const }))
+    ].filter((item): item is { employeeId: string; start: string; end: string; type: 'leave' | 'sick' } => !!item.employeeId && !!item.start && !!item.end);
 
-    // Dodaj limity do danych pracowników dla AI
+
     const employeeAvailability = employeesWithLimits.map(emp => ({
       employeeId: emp.id,
       name: `${emp.firstName} ${emp.lastName}`,
       status: emp.status,
-      leave: formattedLeaveRequests.filter(l => l && l.employeeId === emp.id),
+      leave: absencesForAI.filter(l => l && l.employeeId === emp.id),
       limits: emp.limits,
     }));
 
@@ -266,8 +254,6 @@ export async function generateScheduleAction(
         return { schedule: null, suggestions: null, error: "Brak parametrów grafiku. Skonfiguruj ustawienia zmian." };
     }
 
-    const validationConfig = validationConfigRaw ? JSON.parse(validationConfigRaw) : null;
-
     // Parse objectives (cele optymalizacyjne)
     const objectives: AIObjectives = objectivesRaw ? JSON.parse(objectivesRaw) : {
       perEmployeeTarget: true,
@@ -280,54 +266,49 @@ export async function generateScheduleAction(
         "2025-06-08", "2025-06-19", "2025-08-15", "2025-11-01", "2025-11-11", "2025-12-25", "2025-12-26"
     ];
 
-    // Etap 7.4: Buduj pełny AIInputV2
+    // Build full AIInputV2
     const aiInputV2 = buildAIInputV2(
       employeesWithLimits,
       scheduleParamsParsed,
       absencesForAI,
       publicHolidayDates,
-      validationConfig,
+      {} as ValidationConfig,
       objectives,
       parseInt(month),
-      parseInt(year)
+      parseInt(year),
+      aiGuidelines
     );
 
-    // Fallback na stary format dla backward compatibility
+    // Legacy fallback
     const scheduleParamsForAI = convertNewToOldParams(scheduleParamsParsed);
     const publicHolidaysLegacy = publicHolidayDates.join(', ');
 
-    // Etap 8.3-8.5: Użyj workflow chain zamiast bezpośredniego generateSchedule
     const aiInput = {
       month,
       year,
-      // NEW (Etap 7.4): Wysyłaj pełny AIInputV2
       aiInputV2: JSON.stringify(aiInputV2),
-      // LEGACY: Stare parametry dla backward compatibility
       employeeAvailability: JSON.stringify(employeeAvailability),
       employeeRoles: JSON.stringify(employeeRoles),
       shiftParameters: JSON.stringify(scheduleParamsForAI),
       scheduleConstraints: JSON.stringify({ note: "Unikaj przydzielania pracowników w dniach ich urlopu oraz w dni ustawowo wolne od pracy, chyba że jest to absolutnie konieczne." }),
       publicHolidays: publicHolidaysLegacy,
-      aiGuidelines: aiGuidelines,
-      validationConfig: validationConfig,
+      aiGuidelines: JSON.stringify(aiGuidelines), // Pass guidelines as string
       objectives: JSON.stringify(objectives),
-      scheduleParameters: scheduleParamsParsed,  // NEW: Dla workflow chain
-      employees: employeesWithLimits,            // NEW: Dla workflow chain
+      scheduleParameters: scheduleParamsParsed,
+      employees: employeesWithLimits,
     };
 
-    // Etap 8.3: Użyj workflow chain
-    const validationCfg = (validationConfig || { dailyHoursMax: 10, weeklyHoursMax: 40, monthlyHoursMax: 160, restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: false, enableSundayWorkChecks: false }) as ValidationConfig;
     const workflowResult = await runScheduleWorkflowChain(
       aiInput as any,
-      validationCfg,
+      {} as ValidationConfig,
       scheduleParamsParsed,
       employeesWithLimits,
       parseInt(month),
       parseInt(year),
+      employmentLimits,
       3
     );
 
-    // Obsłuż wynik workflow chain
     if (!workflowResult.schedule) {
       const errorMsg = workflowResult.stats.error || "AI nie wygenerowało grafiku. Możliwe, że podane parametry są niewystarczające lub sprzeczne.";
       return {
@@ -339,7 +320,6 @@ export async function generateScheduleAction(
       };
     }
 
-    // Konwertuj Schedule z powrotem do JSON string dla kompatybilności z frontend
     const scheduleJson = JSON.stringify(workflowResult.schedule);
 
     try {
@@ -412,4 +392,3 @@ export async function getOptimizationSuggestionsAction(
         return { suggestions: null, alerts: null, error: `Nie udało się pobrać sugestii: ${errorMessage}` };
     }
 }
-

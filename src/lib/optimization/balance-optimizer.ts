@@ -9,7 +9,7 @@
  * 5. Zwróć zoptymalizowany schedule + statystyki zmian
  */
 
-import { Schedule, Employee, ScheduleParameters, EmployeeWithLimits } from '@/lib/types';
+import { Schedule, Employee, ScheduleParameters, EmployeeWithLimits, EmploymentTypeLimit } from '@/lib/types';
 import { validateSchedule } from '@/lib/validation/validator';
 import type { ValidationConfig } from '@/lib/validation/types';
 import { getDaysInMonth, getDay, parseISO, addDays } from 'date-fns';
@@ -103,6 +103,7 @@ function canMoveShift(
   shift: any,
   employees: EmployeeWithLimits[],
   scheduleParams: ScheduleParameters,
+  employmentLimits: EmploymentTypeLimit[], // Dodano employmentLimits
   month: number,
   year: number,
   validationConfig: ValidationConfig
@@ -130,11 +131,20 @@ function canMoveShift(
   // Waliduj nowy schedule
   const validation = validateSchedule(
     testSchedule,
-    employees,
-    [],
-    [],
+    employees.map(e => ({ 
+      id: e.id, 
+      etat: e.etat, 
+      firstName: e.firstName, 
+      lastName: e.lastName, 
+      role: e.role, 
+      status: e.status,
+      skills: e.skills || [] // Dodaj brakujące pole skills
+    })), // Simplified Employee array
+    [], // leaveRequests
+    [], // sickLeave
     validationConfig,
     scheduleParams,
+    employmentLimits, // employmentLimits
     month,
     year
   );
@@ -152,6 +162,7 @@ export async function optimizeScheduleBalance(
   schedule: Schedule,
   employees: EmployeeWithLimits[],
   scheduleParams: ScheduleParameters,
+  employmentLimits: EmploymentTypeLimit[], // Dodano employmentLimits
   month: number,
   year: number,
   validationConfig: ValidationConfig,
@@ -177,7 +188,8 @@ export async function optimizeScheduleBalance(
     const currentHours = employeeHours.get(emp.id) || 0;
     let targetHours = 160; // Default dla FTE=1.0
 
-    if (emp.etat === '0,75' || emp.etat === 0.75) {
+    // Poprawione porównanie stringów
+    if (emp.etat === '0,75') { 
       targetHours = 120;
     } else if (emp.limits?.monthlyTarget) {
       targetHours = emp.limits.monthlyTarget;
@@ -235,6 +247,7 @@ export async function optimizeScheduleBalance(
             shift,
             employees,
             scheduleParams,
+            employmentLimits, // Przekazujemy employmentLimits
             month,
             year,
             validationConfig
