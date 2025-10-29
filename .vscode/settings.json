@@ -1,11 +1,30 @@
 {
     "workbench.editor.autoLockGroups": {
-        "default": true
+        "default": true,
+        "mainThreadWebview-markdown.preview": true
     },
     "workbench.editor.closeOnFileDelete": false,
-    "workbench.editor.centeredLayoutFixedWidth": false,
+    "workbench.editor.centeredLayoutFixedWidth": true,
     "workbench.editor.defaultBinaryEditor": "default",
     "workbench.editor.enablePreviewFromCodeNavigation": true,
     "workbench.editor.enablePreviewFromQuickOpen": true,
-    "window.autoDetectColorScheme": false
+    "window.autoDetectColorScheme": false,
+    "editor.aiStats.enabled": false,
+    "editor.allowVariableFontsInAccessibilityMode": false,
+    "workbench.activityBar.location": "default",
+    "workbench.colorTheme": "Andromeda",
+    "workbench.preferredDarkColorTheme": "Andromeda",
+    "workbench.preferredHighContrastColorTheme": "Andromeda",
+    "workbench.preferredHighContrastLightColorTheme": "Andromeda",
+    "workbench.preferredLightColorTheme": "Andromeda",
+    "workbench.iconTheme": "sweet-vscode-icons",
+    "workbench.statusBar.visible": true,
+    "workbench.tree.enableStickyScroll": true,
+    "workbench.tree.indent": 4,
+    "workbench.tree.renderIndentGuides": "onHover",
+    "workbench.tree.stickyScrollMaxItemCount": 5,
+    "workbench.view.alwaysShowHeaderActions": false,
+    "workbench.view.showQuietly": {
+        "workbench.panel.output": false
+    }
 }
