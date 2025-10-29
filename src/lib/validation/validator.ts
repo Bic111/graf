@@ -522,6 +522,9 @@ function checkNightShiftRule(
         // To jest nocna zmiana! Sprawdź czy następny dzień (endDay) jest wolny
         const nextDay = endDay + 1;
         const daysInCurrentMonth = new Date(year, month, 0).getDate(); // Get actual days in current month
+        // Fix: month is 1-based, so new Date(year, month, 0) is correct for last day of current month
+        // Alternatively, for clarity:
+        // const daysInCurrentMonth = new Date(year, month - 1 + 1, 0).getDate();
 
         // Jeśli następny dzień > liczba dni w miesiącu, możemy go pominąć
         // (bo dotyczy następnego miesiąca)

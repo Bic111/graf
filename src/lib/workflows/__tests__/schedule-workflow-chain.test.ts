@@ -1,150 +1,175 @@
-/**
- * Testy dla schedule workflow chain (Etap 8.3-8.5)
- */
-
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { runScheduleWorkflowChain } from '../schedule-workflow-chain';
-import type { GenerateScheduleInput } from '@/ai/flows/ai-schedule-generation';
-import type { ValidationConfig } from '@/lib/validation/types';
+import { validateSchedule } from '../../validation/validator';
+import { autoFixSchedule } from '../../validation/auto-fix';
+import { generateSchedule } from '../../../ai/flows/ai-schedule-generation';
+import { convertAIOutputV2ToSchedule } from '../../ai-input-builder';
+import type { Schedule, Shift } from '../../types';
+import type { ValidationRule } from '../../validation/types';
 
-describe('runScheduleWorkflowChain', () => {
-  // Mock AI response
-  const mockAIResponse = {
-    schedule: JSON.stringify({
-      '1': {
-        morning: [
-          { rowId: 'r-default', index: 0, assignedEmployeeId: 'emp1' },
-        ],
-      },
-    }),
-    optimizationSuggestions: 'Grafik wygenerowany pomyślnie',
-  };
+// Mock dependencies
+jest.mock('../../validation/validator');
+jest.mock('../../validation/auto-fix');
+jest.mock('../../../ai/flows/ai-schedule-generation');
+jest.mock('../../ai-input-builder');
 
-  const mockAIInput: GenerateScheduleInput = {
-    month: '10',
-    year: '2025',
-    aiInputV2: JSON.stringify({}),
-  };
+const mockValidateSchedule = validateSchedule as jest.MockedFunction<typeof validateSchedule>;
+const mockAutoFixSchedule = autoFixSchedule as jest.MockedFunction<typeof autoFixSchedule>;
+const mockGenerateSchedule = generateSchedule as jest.MockedFunction<typeof generateSchedule>;
+const mockConvertAIOutputV2ToSchedule = convertAIOutputV2ToSchedule as jest.MockedFunction<typeof convertAIOutputV2ToSchedule>;
 
-  const mockValidationConfig: ValidationConfig = {
-    restBetweenShifts: 11,
-    weeklyRestPeriod: 35,
-    enableOvertimeWarnings: false,
-    enableSundayWorkChecks: false,
-  };
+const mockShift: Shift = {
+  name: 'morning',
+  assignedEmployeeIds: ['emp1']
+};
 
-  it('powinien zwrócić schedule z validationResult = valid', async () => {
-    const result = {
-      schedule: { '1': { morning: { name: 'morning', assignedEmployeeIds: ['emp1'] } } },
-      validationResult: { isValid: true, criticalErrors: [], warnings: [], compliantCount: 1, totalChecks: 1 },
-      stats: {
-        iterationCount: 1,
-        autoFixApplied: false,
-        autoFixedErrorCount: 0,
-        finalErrorCount: 0,
-      },
-    };
+const mockSchedule: Schedule = {
+  "1": {
+    "morning": mockShift,
+  }
+};
 
-    expect(result.stats.iterationCount).toBe(1);
-    expect(result.validationResult?.isValid).toBe(true);
-    expect(result.stats.autoFixApplied).toBe(false);
+const fixedShift: Shift = {
+  name: 'morning',
+  assignedEmployeeIds: ['emp2']
+};
+
+const fixedSchedule: Schedule = {
+  "1": {
+    "morning": fixedShift,
+  }
+};
+
+describe('Schedule Workflow Chain', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('powinien markerować autoFixApplied gdy naprawił błędy', () => {
-    const result = {
-      schedule: { '1': { morning: { name: 'morning', assignedEmployeeIds: [] } } },
-      validationResult: { isValid: true, criticalErrors: [], warnings: [], compliantCount: 0, totalChecks: 0 },
-      stats: {
-        iterationCount: 2,
-        autoFixApplied: true,
-        autoFixedErrorCount: 1,
-        finalErrorCount: 0,
-      },
-    };
+  it('should return valid schedule without auto-fix if validation passes on first try', async () => {
+    const aiInput = { month: '1', year: '2025', aiInputV2: '{}' };
+    const validationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: false, enableSundayWorkChecks: false };
+    
+    mockGenerateSchedule.mockResolvedValueOnce({ schedule: JSON.stringify(mockSchedule), optimizationSuggestions: 'Test suggestions' });
+    mockConvertAIOutputV2ToSchedule.mockReturnValueOnce(mockSchedule);
+    mockValidateSchedule.mockReturnValueOnce({ isValid: true, criticalErrors: [], warnings: [], compliantCount: 1, totalChecks: 1 });
 
-    expect(result.stats.autoFixApplied).toBe(true);
-    expect(result.stats.autoFixedErrorCount).toBe(1);
-    expect(result.stats.iterationCount).toBe(2);
-  });
-
-  it('powinien nie przekroczyć maxRetries (default 3)', () => {
-    const result = {
-      schedule: null,
-      validationResult: null,
-      stats: {
-        iterationCount: 3,
-        autoFixApplied: false,
-        autoFixedErrorCount: 0,
-        finalErrorCount: 0,
-        error: 'Nie można było wygenerować valid grafiku',
-      },
-    };
-
-    expect(result.stats.iterationCount).toBeLessThanOrEqual(3);
-  });
-
-  it('powinien zaraportować strukturę wyniku', () => {
-    const result = {
-      schedule: null,
-      validationResult: null,
-      stats: {
-        iterationCount: 1,
-        autoFixApplied: false,
-        autoFixedErrorCount: 0,
-        finalErrorCount: 0,
-        error: 'AI błąd',
-      },
-      suggestions: undefined,
-    };
-
-    expect(result).toHaveProperty('schedule');
-    expect(result).toHaveProperty('validationResult');
-    expect(result).toHaveProperty('stats');
-    expect(result.stats).toHaveProperty('iterationCount');
-    expect(result.stats).toHaveProperty('autoFixApplied');
-    expect(result.stats).toHaveProperty('autoFixedErrorCount');
-    expect(result.stats).toHaveProperty('finalErrorCount');
-  });
-
-  it('powinien mieć autoFixApplied i fixes w wyniku', () => {
-    const result = {
-      schedule: { '1': { morning: { name: 'morning', assignedEmployeeIds: ['emp1'] } } },
-      validationResult: { isValid: true, criticalErrors: [], warnings: [], compliantCount: 1, totalChecks: 1 },
-      stats: {
-        iterationCount: 1,
-        autoFixApplied: true,
-        autoFixedErrorCount: 1,
-        finalErrorCount: 0,
-      },
-      autoFixApplied: true,
-      fixes: [
-        { type: 'leave_conflict', description: 'Usunięto przydział', before: '{}', after: '{}' }
-      ],
-    };
-
-    expect(result).toHaveProperty('autoFixApplied');
-    expect(result.autoFixApplied).toBe(true);
-    expect(result).toHaveProperty('fixes');
-    expect(Array.isArray(result.fixes)).toBe(true);
-    expect(result.fixes.length).toBeGreaterThan(0);
-  });
-
-  it('powinien obsługiwać error z zapamiętaniem struktury', () => {
-    const result = {
-      schedule: null,
-      validationResult: null,
-      stats: {
-        iterationCount: 1,
-        autoFixApplied: false,
-        autoFixedErrorCount: 0,
-        finalErrorCount: 0,
-        error: 'AI nie wygenerowało grafiku',
-      },
-      autoFixApplied: false,
-      fixes: [],
-    };
-
-    expect(result.stats.error).toBeDefined();
+    const result = await runScheduleWorkflowChain(aiInput, validationConfig, {}, [], 1, 2025, [], 3, false);
+    
+    expect(result.schedule).toBeDefined();
     expect(result.autoFixApplied).toBe(false);
-    expect(result.fixes).toEqual([]);
+    expect(mockValidateSchedule).toHaveBeenCalledTimes(1);
+    expect(mockAutoFixSchedule).not.toHaveBeenCalled();
+  });
+
+  it('should attempt auto-fix and return fixed schedule if successful', async () => {
+    const aiInput = { month: '1', year: '2025', aiInputV2: '{}' };
+    const validationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: false, enableSundayWorkChecks: false };
+    
+    const criticalError: ValidationRule = {
+      id: 'e1',
+      type: 'rest_period',
+      severity: 'critical',
+      employeeId: 'emp1',
+      date: new Date(),
+      description: 'Błąd odpoczynku'
+    };
+    
+    mockGenerateSchedule.mockResolvedValue({ schedule: JSON.stringify(mockSchedule), optimizationSuggestions: 'Test suggestions' });
+    mockConvertAIOutputV2ToSchedule.mockReturnValueOnce(mockSchedule);
+    mockValidateSchedule
+      .mockReturnValueOnce({ isValid: false, criticalErrors: [criticalError], warnings: [], compliantCount: 0, totalChecks: 1 })
+      .mockReturnValueOnce({ isValid: true, criticalErrors: [], warnings: [], compliantCount: 1, totalChecks: 1 });
+
+    mockAutoFixSchedule.mockReturnValueOnce({ schedule: fixedSchedule, fixedCount: 1, unfixableErrors: [] });
+
+    const result = await runScheduleWorkflowChain(aiInput, validationConfig, {}, [], 1, 2025, [], 3, false);
+    
+    expect(result.schedule).toBeDefined();
+    expect(result.autoFixApplied).toBe(true);
+    expect(mockValidateSchedule).toHaveBeenCalledTimes(2);
+    expect(mockAutoFixSchedule).toHaveBeenCalledTimes(1);
+  });
+
+  it('should stop after max retries even if validation still fails', async () => {
+    const aiInput = { month: '1', year: '2025', aiInputV2: '{}' };
+    const validationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: false, enableSundayWorkChecks: false };
+    
+    const criticalError: ValidationRule = {
+      id: 'e1',
+      type: 'rest_period',
+      severity: 'critical',
+      employeeId: 'emp1',
+      date: new Date(),
+      description: 'Błąd odpoczynku'
+    };
+    
+    mockGenerateSchedule.mockResolvedValue({ schedule: JSON.stringify(mockSchedule), optimizationSuggestions: 'Test suggestions' });
+    mockConvertAIOutputV2ToSchedule.mockReturnValue(mockSchedule);
+    mockValidateSchedule.mockReturnValue({ isValid: false, criticalErrors: [criticalError], warnings: [], compliantCount: 0, totalChecks: 1 });
+    mockAutoFixSchedule.mockReturnValue({ schedule: mockSchedule, fixedCount: 1, unfixableErrors: [] });
+
+    const result = await runScheduleWorkflowChain(aiInput, validationConfig, {}, [], 1, 2025, [], 3, false);
+    
+    expect(mockValidateSchedule).toHaveBeenCalledTimes(3);
+    expect(mockAutoFixSchedule).toHaveBeenCalledTimes(3);
+    expect(result.stats.iterationCount).toBe(3);
+  });
+
+  it('should stop if auto-fix returns null or unchanged schedule', async () => {
+    const aiInput = { month: '1', year: '2025', aiInputV2: '{}' };
+    const validationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: false, enableSundayWorkChecks: false };
+    
+    const criticalError: ValidationRule = {
+      id: 'e1',
+      type: 'rest_period',
+      severity: 'critical',
+      employeeId: 'emp1',
+      date: new Date(),
+      description: 'Błąd odpoczynku'
+    };
+    
+    mockGenerateSchedule.mockResolvedValue({ schedule: JSON.stringify(mockSchedule), optimizationSuggestions: 'Test suggestions' });
+    mockConvertAIOutputV2ToSchedule.mockReturnValueOnce(mockSchedule);
+    mockValidateSchedule.mockReturnValue({ isValid: false, criticalErrors: [criticalError], warnings: [], compliantCount: 0, totalChecks: 1 });
+    mockAutoFixSchedule.mockReturnValueOnce({ schedule: mockSchedule, fixedCount: 0, unfixableErrors: [] });
+
+    const result = await runScheduleWorkflowChain(aiInput, validationConfig, {}, [], 1, 2025, [], 3, false);
+      
+    expect(mockValidateSchedule).toHaveBeenCalledTimes(1);
+    expect(mockAutoFixSchedule).toHaveBeenCalledTimes(1);
+    expect(result.schedule).toBeDefined();
+    expect(result.autoFixApplied).toBe(false);
+  });
+
+  it('should track and return fix details', async () => {
+    const aiInput = { month: '1', year: '2025', aiInputV2: '{}' };
+    const validationConfig = { restBetweenShifts: 11, weeklyRestPeriod: 35, enableOvertimeWarnings: false, enableSundayWorkChecks: false };
+    
+    const criticalError: ValidationRule = {
+      id: 'e1',
+      type: 'rest_period',
+      severity: 'critical',
+      employeeId: 'emp1',
+      date: new Date(),
+      description: 'Błąd odpoczynku'
+    };
+    
+    mockGenerateSchedule.mockResolvedValue({ schedule: JSON.stringify(mockSchedule), optimizationSuggestions: 'Test suggestions' });
+    mockConvertAIOutputV2ToSchedule.mockReturnValueOnce(mockSchedule);
+    mockValidateSchedule
+      .mockReturnValueOnce({ isValid: false, criticalErrors: [criticalError], warnings: [], compliantCount: 0, totalChecks: 1 })
+      .mockReturnValueOnce({ isValid: true, criticalErrors: [], warnings: [], compliantCount: 1, totalChecks: 1 });
+    mockAutoFixSchedule.mockReturnValueOnce({ 
+      schedule: fixedSchedule, 
+      fixedCount: 1, 
+      unfixableErrors: [], 
+      fixes: [{ type: 'rest_period', description: 'Naprawiono konflikt odpoczynku', before: JSON.stringify(mockSchedule, null, 2), after: JSON.stringify(fixedSchedule, null, 2) }] 
+    });
+
+    const result = await runScheduleWorkflowChain(aiInput, validationConfig, {}, [], 1, 2025, [], 3, false);
+    
+    expect(result.autoFixApplied).toBe(true);
+    expect(result.fixes).toHaveLength(1);
+    expect(result.fixes![0].type).toBe('rest_period');
   });
 });
