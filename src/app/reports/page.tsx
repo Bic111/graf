@@ -35,17 +35,17 @@ export default function ReportsPage() {
 
     // Helper functions
     const getEmployeeMonthlyLimit = (employee: Employee): number => {
-        const limit = employmentLimits?.find(l => l.etat === parseFloat(employee.etat.replace(',', '.')));
+        const limit = employmentLimits?.find(l => l.etat === employee.etat);
         return limit?.monthlyMax || 160;
     };
 
     const getEmployeeWeeklyLimit = (employee: Employee): number => {
-        const limit = employmentLimits?.find(l => l.etat === parseFloat(employee.etat.replace(',', '.')));
+        const limit = employmentLimits?.find(l => l.etat === employee.etat);
         return limit?.weeklyMax || 40;
     };
 
     const getEmployeeQuarterlyLimit = (employee: Employee): number => {
-        const limit = employmentLimits?.find(l => l.etat === parseFloat(employee.etat.replace(',', '.')));
+        const limit = employmentLimits?.find(l => l.etat === employee.etat);
         return limit?.quarterlyMax || 480;
     };
 

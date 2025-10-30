@@ -1,5 +1,5 @@
 import { optimizeScheduleBalance } from '../balance-optimizer';
-import type { Schedule, EmployeeWithLimits, ScheduleParameters } from '@/lib/types';
+import type { Schedule, EmployeeWithLimits, ScheduleParameters, FTE, EmploymentTypeLimit } from '@/lib/types';
 import type { ValidationConfig } from '@/lib/validation/types';
 
 describe('balance-optimizer', () => {
@@ -7,7 +7,7 @@ describe('balance-optimizer', () => {
     id: string,
     firstName: string,
     lastName: string,
-    etat: 'Pełen' | '0,75' = 'Pełen'
+    etat: FTE = 1
   ): EmployeeWithLimits => ({
     id,
     firstName,
@@ -18,9 +18,9 @@ describe('balance-optimizer', () => {
     etat,
     limits: {
       dailyMax: 10,
-      weeklyMax: etat === 'Pełen' ? 40 : 30,
-      monthlyTarget: etat === 'Pełen' ? 160 : 120,
-      quarterlyMax: etat === 'Pełen' ? 480 : 360,
+      weeklyMax: etat === 1 ? 40 : 30,
+      monthlyTarget: etat === 1 ? 160 : 120,
+      quarterlyMax: etat === 1 ? 480 : 360,
     },
   });
 
@@ -105,17 +105,33 @@ describe('balance-optimizer', () => {
   });
 
   const createMockValidationConfig = (): ValidationConfig => ({
-    dailyHoursMax: 10,
-    weeklyHoursMax: 40,
-    monthlyHoursMax: 160,
     restBetweenShifts: 11,
     weeklyRestPeriod: 35,
     enableOvertimeWarnings: false,
     enableSundayWorkChecks: false,
   });
 
+  const createMockEmploymentLimits = (): EmploymentTypeLimit[] => ([
+    {
+      id: 'l1',
+      etat: 1,
+      dailyMax: 10,
+      weeklyMax: 40,
+      monthlyMax: 160,
+      quarterlyMax: 480,
+    },
+    {
+      id: 'l2',
+      etat: 0.75,
+      dailyMax: 10,
+      weeklyMax: 30,
+      monthlyMax: 120,
+      quarterlyMax: 360,
+    },
+  ]);
+
   test('should return OptimizationResult with correct structure', async () => {
-    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 'Pełen');
+    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 1);
     const schedule: Schedule = {
       '1': {
         morning: {
@@ -129,6 +145,7 @@ describe('balance-optimizer', () => {
       schedule,
       [employee1],
       createMockScheduleParams(),
+      createMockEmploymentLimits(),
       10,
       2025,
       createMockValidationConfig()
@@ -142,7 +159,7 @@ describe('balance-optimizer', () => {
   });
 
   test('should calculate deviations from monthly target', async () => {
-    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 'Pełen');
+    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 1);
     const schedule: Schedule = {
       '1': {
         morning: {
@@ -156,6 +173,7 @@ describe('balance-optimizer', () => {
       schedule,
       [employee1],
       createMockScheduleParams(),
+      createMockEmploymentLimits(),
       10,
       2025,
       createMockValidationConfig()
@@ -167,7 +185,7 @@ describe('balance-optimizer', () => {
   });
 
   test('should handle 0.75 FTE employees correctly', async () => {
-    const employee1 = createMockEmployee('e1', 'Anna', 'Nowak', '0,75');
+    const employee1 = createMockEmployee('e1', 'Anna', 'Nowak', 0.75);
     const schedule: Schedule = {
       '1': {
         morning: {
@@ -181,6 +199,7 @@ describe('balance-optimizer', () => {
       schedule,
       [employee1],
       createMockScheduleParams(),
+      createMockEmploymentLimits(),
       10,
       2025,
       createMockValidationConfig()
@@ -191,7 +210,7 @@ describe('balance-optimizer', () => {
   });
 
   test('should preserve schedule structure after optimization', async () => {
-    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 'Pełen');
+    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 1);
     const schedule: Schedule = {
       '1': {
         morning: {
@@ -215,6 +234,7 @@ describe('balance-optimizer', () => {
       schedule,
       [employee1],
       createMockScheduleParams(),
+      createMockEmploymentLimits(),
       10,
       2025,
       createMockValidationConfig()
@@ -226,8 +246,8 @@ describe('balance-optimizer', () => {
   });
 
   test('should respect maxMoves limit', async () => {
-    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 'Pełen');
-    const employee2 = createMockEmployee('e2', 'Maria', 'Lewandowska', 'Pełen');
+    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 1);
+    const employee2 = createMockEmployee('e2', 'Maria', 'Lewandowska', 1);
 
     const schedule: Schedule = {};
     for (let day = 1; day <= 31; day++) {
@@ -243,6 +263,7 @@ describe('balance-optimizer', () => {
       schedule,
       [employee1, employee2],
       createMockScheduleParams(),
+      createMockEmploymentLimits(),
       10,
       2025,
       createMockValidationConfig(),
@@ -253,8 +274,8 @@ describe('balance-optimizer', () => {
   });
 
   test('should return move details in movesApplied', async () => {
-    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 'Pełen');
-    const employee2 = createMockEmployee('e2', 'Maria', 'Lewandowska', 'Pełen');
+    const employee1 = createMockEmployee('e1', 'Jan', 'Kowalski', 1);
+    const employee2 = createMockEmployee('e2', 'Maria', 'Lewandowska', 1);
 
     const schedule: Schedule = {
       '1': {
@@ -269,6 +290,7 @@ describe('balance-optimizer', () => {
       schedule,
       [employee1, employee2],
       createMockScheduleParams(),
+      createMockEmploymentLimits(),
       10,
       2025,
       createMockValidationConfig()

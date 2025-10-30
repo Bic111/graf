@@ -1,3 +1,9 @@
+/**
+ * Full-Time Equivalent - centralized type for employment fractions
+ * Supported values: 1.0 (full-time), 0.75 (3/4), 0.5 (half), 0.25 (1/4)
+ */
+export type FTE = 1 | 0.75 | 0.5 | 0.25;
+
 export type Employee = {
   id: string;
   firstName: string;
@@ -5,7 +11,7 @@ export type Employee = {
   role: 'Kierownik' | 'Z-ca kierownika' | 'Kasjer' | 'SSK';
   skills: string[];
   status: 'Aktywny' | 'Na urlopie' | 'Chorobowe';
-  etat: 1 | 0.75; // Zmieniono z 'Pełen' | '0,75'
+  etat: FTE; // Full-Time Equivalent (1, 0.75, 0.5, 0.25)
   weeklyHours?: number; // Expected hours per week
   monthlyHours?: number; // Expected hours per month
   quarterlyHours?: number; // Expected hours per quarter
@@ -110,7 +116,7 @@ export interface SickLeave {
 
 export type EmploymentTypeLimit = {
   id?: string;
-  etat: number; // 1, 0.75, 0.5, 0.25
+  etat: FTE; // Full-Time Equivalent (1, 0.75, 0.5, 0.25)
   dailyMax: number;
   weeklyMax: number;
   monthlyMax: number;

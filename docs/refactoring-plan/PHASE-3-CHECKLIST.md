@@ -1,91 +1,105 @@
 # ✅ Faza 3 - Checklist: Cleanup & Finalization
 
-## 📅 Dzień 1: Remove Old Code
+## 📅 Dzień 1: Logger Refactor ✅
 
 ### 🔧 Setup & Backup
 
-- [ ] **1.1** Backup branch created: `backup-before-cleanup-YYYYMMDD`
-- [ ] **1.2** Feature branch created: `feature/cleanup-old-code`
-- [ ] **1.3** Git status clean (wszystkie zmiany z Fazy 2 committed)
+- [x] **1.1** Feature branch: `feature/multi-stage-frontend-refactor` (continued from Phase 2)
+- [x] **1.2** Git status clean before starting
+- [x] **1.3** Baseline metrics captured (lint/typecheck/tests)
 
-### 🗑️ Remove Old Flow (Optional)
+### 🪵 Centralize Logging
 
-**⚠️ TYLKO jeśli nowy flow działa 100%!**
+- [x] **2.1** Created `src/lib/logger.ts` with debug/warn/error methods
+- [x] **2.2** Replaced console.* in Firebase modules (admin, index, provider, non-blocking-updates, client-ai-guidelines, seed-data)
+- [x] **2.3** Replaced console.* in core libs (actions, date-utils, validation/*, feature-flags)
+- [x] **2.4** Replaced console.* in AI flows (ai-schedule-generation, multi-stage, workflow-chain, optimization-suggestions)
+- [x] **2.5** Replaced console.* in components (schedule/page, schedule/hooks/*, settings/page)
+- [x] **2.6** Verified no active console.* outside logger implementation/comments
+- [x] **2.7** ESLint no-console warnings: 0 ✅
 
-- [ ] **2.1** Sprawdzono użycia starego flow: `grep -r "scheduleFlow" src/`
-- [ ] **2.2** Wszystkie użycia są zastąpione multi-stage flow
-- [ ] **2.3** Stary flow przeniesiony do `_DEPRECATED_*` lub usunięty
-- [ ] **2.4** Nieużywane importy usunięte
-- [ ] **2.5** TypeScript kompiluje się bez błędów: `npx tsc --noEmit`
-- [ ] **2.6** Apka działa w dev: `npm run dev`
-- [ ] **2.7** Manual test: Wygenerowano grafik pomyślnie
+### ✅ Quality Gates
+
+- [x] **3.1** Lint: PASS (no console.* warnings)
+- [x] **3.2** Tests: PASS (6/6 ScheduleProgressBar)
+- [x] **3.3** TypeCheck: Known etat typing issues remain (seed-data.ts) - planned for Day 2
+- [x] **3.4** Runtime: Manual tests confirmed logger working correctly
+
+### 💾 Commit Day 1
+
+- [x] **4.1** `git add -A`
+- [x] **4.2** Commit hash: `1ea8aba`
+- [x] **4.3** Message: "refactor(logging): centralize logging via logger utility"
+- [x] **4.4** Files changed: 20 files, +93/-76 lines
+
+---
+
+## 📅 Dzień 2: Fix TypeScript etat types
+
+### � Type System Refactor
+
+- [ ] **1.1** Define central FTE type: `export type FTE = 1 | 0.75 | 0.5 | 0.25`
+- [ ] **1.2** Create `toFTE()` helper function for string → FTE conversion
+- [ ] **1.3** Update Employee interface in `types.ts` to use FTE type
+- [ ] **1.4** Update `convertEtatToNumber()` in utils to return FTE
+- [ ] **1.5** Fix seed-data.ts mock employees to use numeric FTE values
+
+### 📦 Update Affected Modules
+
+- [ ] **2.1** Update `ai-input-builder.ts` to handle FTE type
+- [ ] **2.2** Update optimizer logic if affected
+- [ ] **2.3** Update settings page forms (etat field validators)
+- [ ] **2.4** Update EmployeeChartView component
+- [ ] **2.5** Update schedule exports tests
+- [ ] **2.6** Search for all `etat` references and validate typing
+
+### ✅ Quality Gates
+
+- [ ] **3.1** TypeScript: PASS (`npx tsc --noEmit`)
+- [ ] **3.2** Lint: PASS
+- [ ] **3.3** Tests: PASS (all existing tests still working)
+- [ ] **3.4** Manual test: Employee CRUD operations work correctly
+
+### � Commit Day 2
+
+- [ ] **4.1** `git add .`
+- [ ] **4.2** `git commit -m "fix(types): centralize FTE type and resolve etat typing"`
+- [ ] **4.3** Commit hash recorded in checklist
+- [ ] **4.4** Changes reviewed: `git diff HEAD~1`
+
+---
+
+## 📅 Dzień 3: Legacy Flow Cleanup (Optional)
+
+### 🗑️ Remove Old Flow
+
+**⚠️ TYLKO jeśli nowy flow działa 100% i jest stabilny!**
+
+- [ ] **1.1** Sprawdzono użycia starego flow: `grep -r "scheduleFlow" src/`
+- [ ] **1.2** Wszystkie użycia są zastąpione multi-stage flow
+- [ ] **1.3** Stary flow przeniesiony do `_DEPRECATED_*` lub usunięty
+- [ ] **1.4** Nieużywane importy usunięte
+- [ ] **1.5** TypeScript kompiluje się bez błędów: `npx tsc --noEmit`
 
 ### 🏳️ Remove Feature Flag (Optional)
 
 **⚠️ TYLKO jeśli nowy flow jest domyślny!**
 
-- [ ] **3.1** Usunięto logikę `if (useMultiStage)` z `useScheduleGeneration.ts`
-- [ ] **3.2** Usunięto `useMultiStageFlow` z `FeatureFlags` interface
-- [ ] **3.3** Usunięto z `DEFAULT_FEATURE_FLAGS`
-- [ ] **3.4** Usunięto z feature-flags testy (lub zaktualizowano)
-- [ ] **3.5** TypeScript kompiluje się: `npx tsc --noEmit`
-- [ ] **3.6** Wszystkie testy przechodzą: `npm test`
-- [ ] **3.7** Manual smoke test: Generowanie działa
+- [ ] **2.1** Usunięto logikę `if (useMultiStage)` z `useScheduleGeneration.ts`
+- [ ] **2.2** Usunięto `useMultiStageFlow` z `FeatureFlags` interface
+- [ ] **2.3** Usunięto z `DEFAULT_FEATURE_FLAGS`
+- [ ] **2.4** Usunięto z feature-flags testy (lub zaktualizowano)
+- [ ] **2.5** Wszystkie testy przechodzą: `npm test`
 
-### 🧹 Clean Dependencies
+### 💾 Commit Day 3
 
-- [ ] **4.1** Run `npx depcheck`
-- [ ] **4.2** Nieużywane dependencies usunięte: `npm uninstall <package>`
-- [ ] **4.3** `package.json` i `pnpm-lock.yaml` zaktualizowane
-- [ ] **4.4** Reinstall: `pnpm install`
-- [ ] **4.5** Build test: `npm run build`
-
-### 💾 Commit Day 1
-
-- [ ] **5.1** `git add .`
-- [ ] **5.2** `git commit -m "feat(phase3): Remove old code and feature flags"`
-- [ ] **5.3** Commit message zawiera listę zmian
-- [ ] **5.4** Git log wygląda OK: `git log --oneline -3`
+- [ ] **3.1** `git add .`
+- [ ] **3.2** `git commit -m "chore(cleanup): remove legacy flow and feature flags"`
+- [ ] **3.3** Commit hash recorded
 
 ---
 
-## 📅 Dzień 2: Optimize & Document
-
-### 📊 Bundle Analysis
-
-- [ ] **1.1** Bundle analyzer zainstalowany: `npm i -D @next/bundle-analyzer`
-- [ ] **1.2** Skonfigurowany w `next.config.ts`
-- [ ] **1.3** Analiza przeprowadzona: `ANALYZE=true npm run build`
-- [ ] **1.4** Duże chunki zidentyfikowane
-- [ ] **1.5** Plan optymalizacji utworzony (jeśli potrzeba)
-
-### ⚡ Performance Optimizations
-
-- [ ] **2.1** React.memo dodane do często renderowanych komponentów
-- [ ] **2.2** useMemo/useCallback użyte w hooks
-- [ ] **2.3** Lazy loading dodany do dużych komponentów
-- [ ] **2.4** Build size sprawdzony przed/po (baseline)
-- [ ] **2.5** Dev performance sprawdzony (czy nie wolniejszy)
-- [ ] **2.6** Wszystkie testy przechodzą: `npm test`
-
-### 📚 Documentation Updates
-
-- [ ] **3.1** README.md zaktualizowany z nowymi features
-- [ ] **3.2** ARCHITECTURE.md utworzony (diagramy skopiowane)
-- [ ] **3.3** API docs zaktualizowane (jeśli są)
-- [ ] **3.4** Changelog utworzony: `CHANGELOG.md`
-- [ ] **3.5** Release notes draft napisany
-- [ ] **3.6** Wszystkie diagramy aktualne
-
-### 💾 Commit Day 2
-
-- [ ] **4.1** `git add .`
-- [ ] **4.2** `git commit -m "feat(phase3): Optimize and document"`
-- [ ] **4.3** Changes reviewed: `git diff HEAD~1`
-
----
-
-## 📅 Dzień 3: Final Testing & Deploy Prep
+## 📅 Dzień 4+: Final Testing & Deploy Prep
 
 ### 🧪 Full Regression Testing
 

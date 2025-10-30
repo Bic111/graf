@@ -13,8 +13,9 @@ describe('validateSchedule - Night Shift Rule (Etap 6)', () => {
     lastName: 'Kowalski',
     role: 'Kasjer',
     status: 'Aktywny',
-    etat: 'Pełen',
-  } as Employee;
+    etat: 1,
+    skills: [],
+  };
 
   const mockScheduleParams: ScheduleParameters = {
     monday: {
@@ -111,8 +112,9 @@ describe('validateSchedule - Other Rules', () => {
       lastName: 'Kowalski',
       role: 'Kasjer',
       status: 'Aktywny',
-      etat: 'Pełen',
-    } as Employee;
+      etat: 1,
+      skills: [],
+    };
 
     const schedule: Schedule = {
       '5': {
@@ -159,8 +161,9 @@ describe('validateSchedule - Other Rules', () => {
       lastName: 'Nowak',
       role: 'Kasjer',
       status: 'Aktywny',
-      etat: 'Pełen',
-    } as Employee;
+      etat: 1,
+      skills: [],
+    };
 
     // Poniedziałek: 06:00-14:00, Wtorek: 14:00-22:00 (24h przerwy - wystarczająco)
     const schedule: Schedule = {

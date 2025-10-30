@@ -23,8 +23,8 @@ import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { convertEtatToNumber, convertNumberToEtat } from '@/lib/utils';
-import type { Employee, LeaveRequest, SickLeave } from '@/lib/types';
+import { toFTE, fteToDisplayString } from '@/lib/utils';
+import type { Employee, LeaveRequest, SickLeave, FTE } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -38,7 +38,10 @@ const employeeSchema = z.object({
     lastName: z.string().min(2, "Nazwisko musi mieć co najmniej 2 znaki."),
     role: z.enum(['Kierownik', 'Z-ca kierownika', 'Kasjer', 'SSK']),
     status: z.enum(['Aktywny', 'Na urlopie', 'Chorobowe']),
-    etat: z.enum(['Pełen', '0,75']),
+    etat: z.coerce.number()
+        .refine((val) => val === 1 || val === 0.75 || val === 0.5 || val === 0.25, {
+            message: "Etat musi być jedną z wartości: 1, 0.75, 0.5, 0.25"
+        }),
 });
 
 const dateRangeSchema = z.object({
@@ -77,7 +80,7 @@ export default function EmployeesPage() {
 
     const employeeForm = useForm<z.infer<typeof employeeSchema>>({
         resolver: zodResolver(employeeSchema),
-        defaultValues: { firstName: "", lastName: "", role: "Kasjer", status: "Aktywny", etat: "Pełen" },
+        defaultValues: { firstName: "", lastName: "", role: "Kasjer", status: "Aktywny", etat: 1 },
     });
 
     const leaveForm = useForm<z.infer<typeof leaveSchema>>({
@@ -97,7 +100,7 @@ export default function EmployeesPage() {
 
     const handleAddNew = () => {
         setEditingEmployee(null);
-        employeeForm.reset({ firstName: "", lastName: "", role: "Kasjer", status: "Aktywny", etat: "Pełen" });
+        employeeForm.reset({ firstName: "", lastName: "", role: "Kasjer", status: "Aktywny", etat: 1 });
         setIsSheetOpen(true);
     };
 
@@ -108,7 +111,7 @@ export default function EmployeesPage() {
             lastName: employee.lastName,
             role: employee.role,
             status: employee.status,
-            etat: convertNumberToEtat(employee.etat),
+            etat: employee.etat,
         });
         setIsSheetOpen(true);
     };
@@ -135,7 +138,7 @@ export default function EmployeesPage() {
         if (!firestore || !employeesCollection) return;
         if (editingEmployee) {
             const docRef = doc(firestore, 'employees', editingEmployee.id);
-            updateDocumentNonBlocking(docRef, { ...values, etat: convertEtatToNumber(values.etat) });
+            updateDocumentNonBlocking(docRef, { ...values, etat: values.etat as FTE });
             toast({
                 title: "Pracownik zaktualizowany",
                 description: "Dane pracownika zostały pomyślnie zaktualizowane.",
@@ -143,7 +146,7 @@ export default function EmployeesPage() {
         } else {
             const newEmployee = {
                 ...values,
-                etat: convertEtatToNumber(values.etat), // Konwersja na number
+                etat: values.etat as FTE,
                 skills: []
             };
             addDocumentNonBlocking(employeesCollection, newEmployee);
@@ -340,7 +343,7 @@ export default function EmployeesPage() {
                         {employee.status}
                     </Badge>
                 </TableCell>
-                <TableCell>{employee.etat}</TableCell>
+                <TableCell>{fteToDisplayString(employee.etat)}</TableCell>
                 <TableCell>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -758,15 +761,17 @@ export default function EmployeesPage() {
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Etat</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Wybierz etat" />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="Pełen">Pełen</SelectItem>
-                                                <SelectItem value="0,75">0,75</SelectItem>
+                                                <SelectItem value="1">Pełen etat (1.0)</SelectItem>
+                                                <SelectItem value="0.75">3/4 etatu (0.75)</SelectItem>
+                                                <SelectItem value="0.5">1/2 etatu (0.5)</SelectItem>
+                                                <SelectItem value="0.25">1/4 etatu (0.25)</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />

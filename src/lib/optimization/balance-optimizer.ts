@@ -188,9 +188,13 @@ export async function optimizeScheduleBalance(
     const currentHours = employeeHours.get(emp.id) || 0;
     let targetHours = 160; // Default dla FTE=1.0
 
-    // Poprawione porównanie stringów
-    if (emp.etat === '0,75') { 
+    // Use numeric FTE comparison
+    if (emp.etat === 0.75) { 
       targetHours = 120;
+    } else if (emp.etat === 0.5) {
+      targetHours = 80;
+    } else if (emp.etat === 0.25) {
+      targetHours = 40;
     } else if (emp.limits?.monthlyTarget) {
       targetHours = emp.limits.monthlyTarget;
     }

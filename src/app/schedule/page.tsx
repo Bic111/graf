@@ -290,14 +290,17 @@ export default function SchedulePage() {
     setLocalSchedule(newSchedule);
   };
 
-  // Helper function to convert etat to number
+  // Helper function to convert etat to number (handles both old and new formats)
   const convertEtat = (etat: unknown): number => {
     if (typeof etat === 'number') {
       return etat;
     }
     if (typeof etat === 'string') {
-      if (etat === 'Pełen') return 1;
-      if (etat === '0,75') return 0.75;
+      // Legacy format support (Firestore may still have old data)
+      if (etat === 'Pełen' || etat === '1' || etat === '1.0') return 1;
+      if (etat === '0,75' || etat === '0.75') return 0.75;
+      if (etat === '0,5' || etat === '0.5') return 0.5;
+      if (etat === '0,25' || etat === '0.25') return 0.25;
       const cleaned = etat.replace(',', '.');
       const parsed = parseFloat(cleaned);
       return isNaN(parsed) ? 1 : parsed;

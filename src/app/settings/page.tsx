@@ -95,7 +95,10 @@ const templateSchema = z.object({
 })
 
 const employmentTypeLimitSchema = z.object({
-  etat: z.coerce.number().min(0.1).max(1),
+  etat: z.coerce.number()
+    .refine((val) => val === 1 || val === 0.75 || val === 0.5 || val === 0.25, {
+      message: "Etat musi być jedną z wartości: 1, 0.75, 0.5, 0.25"
+    }),
   dailyMax: z.coerce.number().min(1).max(24),
   weeklyMax: z.coerce.number().min(1).max(168),
   monthlyMax: z.coerce.number().min(1).max(744),

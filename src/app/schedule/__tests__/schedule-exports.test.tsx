@@ -13,7 +13,7 @@ describe('Schedule Exports (Etap 10)', () => {
       role: 'Kasjer',
       skills: [],
       status: 'Aktywny',
-      etat: 'Pełen'
+      etat: 1
     },
     {
       id: 'emp2',
@@ -22,7 +22,7 @@ describe('Schedule Exports (Etap 10)', () => {
       role: 'SSK',
       skills: [],
       status: 'Aktywny',
-      etat: '0,75'
+      etat: 0.75
     }
   ];
 
@@ -54,9 +54,7 @@ describe('Schedule Exports (Etap 10)', () => {
   it('should use employment limits for quarterly calculations', () => {
     // Test quarterly limit calculation
     const getEmployeeQuarterlyLimit = (employee: Employee): number => {
-      // Handle Polish decimal format (comma instead of dot)
-      const etatValue = parseFloat(employee.etat.replace(',', '.'));
-      const limit = mockEmploymentLimits.find(l => l.etat === etatValue);
+      const limit = mockEmploymentLimits.find(l => l.etat === employee.etat);
       return limit?.quarterlyMax || 480;
     };
 
@@ -84,7 +82,7 @@ describe('Schedule Exports (Etap 10)', () => {
 
     expect(csvRow).toContain('480'); // quarterly limit
     expect(csvRow).toContain('Jan Kowalski');
-    expect(csvRow).toContain('Pełen');
+    expect(csvRow).toContain('"1"'); // etat as numeric value
   });
 
   it('should generate PDF quarterly limits section', () => {

@@ -20,7 +20,7 @@ interface EmployeeStats {
   employeeId: string;
   firstName: string;
   lastName: string;
-  etat: string;
+  etat: number;
   totalHours: number;
   weeklyCapacity: number;
   monthlyCapacity: number;
@@ -106,10 +106,7 @@ export function EmployeeChartView({ schedule, employees, currentDate, employment
         }
 
         // Get employment limit for this employee
-        const limit = employmentLimits.find((l) => {
-          const etatStr = employee.etat === 'Pełen' ? '1' : employee.etat === '0,75' ? '0.75' : employee.etat;
-          return Math.abs(l.etat - parseFloat(etatStr)) < 0.01;
-        });
+        const limit = employmentLimits.find((l) => l.etat === employee.etat);
 
         const monthlyCapacity = limit?.monthlyMax || 160;
         const weeklyCapacity = limit?.weeklyMax || 40;

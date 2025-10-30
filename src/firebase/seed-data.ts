@@ -4,24 +4,24 @@ import type { Employee, ScheduleParameters } from '@/lib/types';
 
 const mockEmployees: Omit<Employee, 'id'>[] = [
   // Kierownik
-  { firstName: 'Beste', lastName: 'Gibas', role: 'Kierownik', skills: ['Nadzór', 'POS', 'Zarządzanie'], status: 'Aktywny', etat: 'Pełen' },
+  { firstName: 'Beste', lastName: 'Gibas', role: 'Kierownik', skills: ['Nadzór', 'POS', 'Zarządzanie'], status: 'Aktywny', etat: 1 },
   // Zastępca Kierownika
-  { firstName: 'Agnieszka', lastName: 'Merszałek', role: 'Z-ca kierownika', skills: ['Nadzór', 'POS', 'Zastępstwo'], status: 'Aktywny', etat: 'Pełen' },
+  { firstName: 'Agnieszka', lastName: 'Merszałek', role: 'Z-ca kierownika', skills: ['Nadzór', 'POS', 'Zastępstwo'], status: 'Aktywny', etat: 1 },
   // Starszy Sprzedawca-Kasjer (osoby prowadzące zmianę)
-  { firstName: 'Małgorzata', lastName: 'Korus', role: 'SSK', skills: ['POS', 'Obsługa klienta', 'Nadzór'], status: 'Aktywny', etat: 'Pełen' },
-  { firstName: 'Anna', lastName: 'Przybysz', role: 'SSK', skills: ['POS', 'Obsługa klienta', 'Nadzór'], status: 'Aktywny', etat: 'Pełen' },
-  { firstName: 'Martyna', lastName: 'Ziemińska', role: 'SSK', skills: ['POS', 'Obsługa klienta', 'Nadzór'], status: 'Aktywny', etat: 'Pełen' },
+  { firstName: 'Małgorzata', lastName: 'Korus', role: 'SSK', skills: ['POS', 'Obsługa klienta', 'Nadzór'], status: 'Aktywny', etat: 1 },
+  { firstName: 'Anna', lastName: 'Przybysz', role: 'SSK', skills: ['POS', 'Obsługa klienta', 'Nadzór'], status: 'Aktywny', etat: 1 },
+  { firstName: 'Martyna', lastName: 'Ziemińska', role: 'SSK', skills: ['POS', 'Obsługa klienta', 'Nadzór'], status: 'Aktywny', etat: 1 },
   // Sprzedawca-Kasjer
-  { firstName: 'Klaudia', lastName: 'Borecka', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: '0,75' },
-  { firstName: 'Angelika', lastName: 'Chabowska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: '0,75' },
-  { firstName: 'Anna', lastName: 'Frąckowska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 'Pełen' },
-  { firstName: 'Paulina', lastName: 'Jakusz-Gostomska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 'Pełen' },
-  { firstName: 'Agnieszka', lastName: 'Karczewska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 'Pełen' },
-  { firstName: 'Karolina', lastName: 'Koseda', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: '0,75' },
-  { firstName: 'Sylwia', lastName: 'Panek', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: '0,75' },
-  { firstName: 'Bożena', lastName: 'Stosik', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 'Pełen' },
-  { firstName: 'Magdalena', lastName: 'Talaska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: '0,75' },
-  { firstName: 'Dorota', lastName: 'Zawadzka', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 'Pełen' },
+  { firstName: 'Klaudia', lastName: 'Borecka', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 0.75 },
+  { firstName: 'Angelika', lastName: 'Chabowska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 0.75 },
+  { firstName: 'Anna', lastName: 'Frąckowska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 1 },
+  { firstName: 'Paulina', lastName: 'Jakusz-Gostomska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 1 },
+  { firstName: 'Agnieszka', lastName: 'Karczewska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 1 },
+  { firstName: 'Karolina', lastName: 'Koseda', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 0.75 },
+  { firstName: 'Sylwia', lastName: 'Panek', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 0.75 },
+  { firstName: 'Bożena', lastName: 'Stosik', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 1 },
+  { firstName: 'Magdalena', lastName: 'Talaska', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 0.75 },
+  { firstName: 'Dorota', lastName: 'Zawadzka', role: 'Kasjer', skills: ['POS', 'Obsługa klienta'], status: 'Aktywny', etat: 1 },
 ];
 
 const mockScheduleParameters: Omit<ScheduleParameters, 'id'> = {
