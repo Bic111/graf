@@ -142,7 +142,7 @@ function detectLeaveConflicts(
   for (const day in schedule) {
     const dayNum = parseInt(day, 10);
     if (isNaN(dayNum) || dayNum < 1 || dayNum > 31) {
-      console.warn(`Invalid day in schedule: ${day}`);
+  logger.warn(`Invalid day in schedule: ${day}`);
       continue;
     }
     const daySchedule = schedule[day];
@@ -280,7 +280,7 @@ function calculateHours(
     const employeeLimit = employmentLimits.find(l => l.etat === convertEtatToNumber(employee.etat));
 
     if (!employeeLimit) {
-      console.warn(`Brak limitów dla etatu ${employee.etat} dla pracownika ${employee.id}`);
+      logger.warn(`Brak limitów dla etatu ${employee.etat} dla pracownika ${employee.id}`);
       continue; // Pomiń walidację jeśli brak limitów
     }
 

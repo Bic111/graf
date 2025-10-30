@@ -8,6 +8,7 @@
  * - AiOptimizationSuggestionsOutput - The return type for the aiOptimizationSuggestions function.
  */
 
+import { logger } from '@/lib/logger';
 import {ai, createGenkitWithApiKey} from '@/ai/genkit';
 import {genkit, type GenkitOptions} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
@@ -78,9 +79,9 @@ const aiOptimizationSuggestionsFlow = ai.defineFlow(
     if (!keyToUse) {
       try {
         keyToUse = await loadApiKey() || undefined;
-        console.log('[AI Optimization] Klucz API załadowany z Firestore:', !!keyToUse);
+        logger.debug('[AI Optimization] Klucz API załadowany z Firestore:', !!keyToUse);
       } catch (e) {
-        console.warn('[AI Optimization] Nie udało się załadować klucza z Firestore:', e);
+        logger.warn('[AI Optimization] Nie udało się załadować klucza z Firestore:', e);
       }
     }
 

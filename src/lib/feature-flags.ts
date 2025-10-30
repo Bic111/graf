@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { logger } from '@/lib/logger';
 
 export interface FeatureFlags {
   // AI i generowanie grafiku
@@ -82,7 +83,7 @@ export function getFeatureFlags(): FeatureFlags {
       return { ...DEFAULT_FEATURE_FLAGS, ...parsed };
     }
   } catch (error) {
-    console.warn('Failed to parse feature flags from localStorage:', error);
+    logger.warn('Failed to parse feature flags from localStorage:', error);
   }
   
   return DEFAULT_FEATURE_FLAGS;
@@ -101,7 +102,7 @@ export function setFeatureFlags(flags: Partial<FeatureFlags>): void {
     const updated = { ...current, ...flags };
     localStorage.setItem('feature_flags', JSON.stringify(updated));
   } catch (error) {
-    console.error('Failed to save feature flags to localStorage:', error);
+    logger.error('Failed to save feature flags to localStorage:', error);
   }
 }
 
@@ -116,7 +117,7 @@ export function resetFeatureFlags(): void {
   try {
     localStorage.removeItem('feature_flags');
   } catch (error) {
-    console.error('Failed to reset feature flags:', error);
+    logger.error('Failed to reset feature flags:', error);
   }
 }
 

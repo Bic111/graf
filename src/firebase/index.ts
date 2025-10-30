@@ -4,6 +4,7 @@ import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore'
+import { logger } from '@/lib/logger';
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -22,18 +23,18 @@ export function initializeFirebase() {
       try {
         connectFirestoreEmulator(firestore, 'localhost', 8080);
         (firestore as any)._emulator = true;
-        console.log('[Firebase Client] Połączono z emulatorem Firestore na localhost:8080');
+        logger.debug('[Firebase Client] Połączono z emulatorem Firestore na localhost:8080');
       } catch (e) {
-        console.warn('[Firebase Client] Błąd połączenia z emulatorem Firestore:', e);
+        logger.warn('[Firebase Client] Błąd połączenia z emulatorem Firestore:', e);
       }
     }
     if (!(auth as any)._emulator) {
         try {
             connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
             (auth as any)._emulator = true;
-            console.log('[Firebase Client] Połączono z emulatorem Auth na localhost:9099');
+            logger.debug('[Firebase Client] Połączono z emulatorem Auth na localhost:9099');
         } catch (e) {
-            console.warn('[Firebase Client] Błąd połączenia z emulatorem Auth:', e);
+            logger.warn('[Firebase Client] Błąd połączenia z emulatorem Auth:', e);
         }
     }
   }

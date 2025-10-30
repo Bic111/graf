@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger'
 /**
  * Auto-fix functions dla błędów walidacji (Etap 8)
  *
@@ -155,7 +156,7 @@ export function autoFixSchedule(
         unfixableErrors.push(error);
       }
     } catch (e) {
-      console.warn(`Failed to fix error ${error.id}:`, e);
+      logger.warn(`Failed to fix error ${error.id}:`, e);
       unfixableErrors.push(error);
     }
   }

@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
+import { logger } from '@/lib/logger';
 
 /**
  * Initiates a setDoc operation for a document reference.
@@ -18,7 +19,7 @@ import {FirestorePermissionError} from '@/firebase/errors';
  */
 export function setDocumentNonBlocking<T extends Record<string, any>>(docRef: DocumentReference, data: T, options: SetOptions) {
   setDoc(docRef, data, options).catch(error => {
-    console.error('setDoc failed:', error);
+    logger.error('setDoc failed:', error);
     errorEmitter.emit(
       'permission-error',
       new FirestorePermissionError({
@@ -40,7 +41,7 @@ export function setDocumentNonBlocking<T extends Record<string, any>>(docRef: Do
 export function addDocumentNonBlocking<T extends Record<string, any>>(colRef: CollectionReference, data: T) {
   const promise = addDoc(colRef, data)
     .catch(error => {
-      console.error('addDoc failed:', error);
+      logger.error('addDoc failed:', error);
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({
@@ -62,7 +63,7 @@ export function addDocumentNonBlocking<T extends Record<string, any>>(colRef: Co
 export function updateDocumentNonBlocking<T extends Record<string, any>>(docRef: DocumentReference, data: Partial<T>) {
   setDoc(docRef, data, { merge: true })
     .catch(error => {
-      console.error('setDoc (merge) failed:', error);
+      logger.error('setDoc (merge) failed:', error);
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({
@@ -82,7 +83,7 @@ export function updateDocumentNonBlocking<T extends Record<string, any>>(docRef:
 export function deleteDocumentNonBlocking(docRef: DocumentReference) {
   deleteDoc(docRef)
     .catch(error => {
-      console.error('deleteDoc failed:', error);
+      logger.error('deleteDoc failed:', error);
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({

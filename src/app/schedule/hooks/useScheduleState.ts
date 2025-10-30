@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { getMonth, getYear } from 'date-fns';
 import type { Schedule, DailySchedule, SavedSchedule } from '@/lib/types';
 import { convertAIOutputV2ToSchedule } from '@/lib/ai-input-builder';
+import { logger } from '@/lib/logger';
 
 interface UseScheduleStateProps {
   currentDate: Date;
@@ -41,7 +42,7 @@ export function useScheduleState(props: UseScheduleStateProps) {
         const converted = convertAIOutputV2ToSchedule(generatedSchedule);
         setLocalSchedule(converted);
       } catch (e) {
-        console.error('Failed to convert schedule:', e);
+        logger.error('Failed to convert schedule:', e);
       }
     }
   }, [generatedSchedule]);

@@ -14,6 +14,7 @@ import { convertAIOutputV2ToSchedule } from '@/lib/ai-input-builder';
 import type { GenerateScheduleInput } from '@/ai/flows/ai-schedule-generation';
 import type { Schedule, EmployeeWithLimits } from '@/lib/types';
 import type { ValidationResult, ValidationConfig } from '@/lib/validation/types';
+import { logger } from '@/lib/logger';
 
 export interface WorkflowChainResult {
   schedule: Schedule | null;
@@ -119,7 +120,7 @@ export async function runScheduleWorkflowChain(
             }
           }
         } catch (e) {
-          console.warn('Balance optimization failed:', e);
+          logger.warn('Balance optimization failed:', e);
         }
       }
 
@@ -137,7 +138,7 @@ export async function runScheduleWorkflowChain(
 
   return { schedule, validationResult, stats: { iterationCount, autoFixApplied, autoFixedErrorCount, finalErrorCount: validationResult?.criticalErrors?.length ?? 0 }, suggestions: undefined, fixes: collectedFixes, autoFixApplied };
   } catch (error) {
-    console.error('Workflow chain error:', error);
+    logger.error('Workflow chain error:', error);
   return { schedule: null, validationResult: null, stats: { iterationCount, autoFixApplied, autoFixedErrorCount, finalErrorCount: 0, error: error instanceof Error ? error.message : 'Nieznany błąd' }, autoFixApplied, fixes: collectedFixes };
   }
 }

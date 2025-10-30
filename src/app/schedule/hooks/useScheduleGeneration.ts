@@ -6,6 +6,7 @@ import { useState, useCallback } from 'react';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { generateScheduleAction } from '@/lib/actions';
 import type { Schedule, Employee, ScheduleParameters, LeaveRequest, SickLeave, PublicHoliday, EmploymentTypeLimit } from '@/lib/types';
+import { logger } from '@/lib/logger';
 
 export interface ScheduleProgress {
   stage: 'validation' | 'generation' | 'optimization' | 'review' | 'finalization';
@@ -81,7 +82,7 @@ export function useScheduleGeneration(props: UseScheduleGenerationProps) {
 
       if (useMultiStage) {
         // Multi-stage flow z progress updates
-        console.log('🔵 Using MULTI-STAGE flow');
+  logger.debug('🔵 Using MULTI-STAGE flow');
         setProgress({
           stage: 'validation',
           progress: 0,
@@ -110,7 +111,7 @@ export function useScheduleGeneration(props: UseScheduleGenerationProps) {
         }
       } else {
         // Stary flow
-        console.log('🟡 Using OLD single-stage flow');
+  logger.debug('🟡 Using OLD single-stage flow');
         const result = await generateScheduleAction(null, formData);
         
         if (result.error) {
@@ -124,7 +125,7 @@ export function useScheduleGeneration(props: UseScheduleGenerationProps) {
         }
       }
     } catch (err) {
-      console.error('Generation error:', err);
+  logger.error('Generation error:', err);
       setError(err instanceof Error ? err.message : 'Nieznany błąd');
     } finally {
       setIsGenerating(false);

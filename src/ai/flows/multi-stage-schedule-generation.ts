@@ -12,6 +12,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { logger } from '@/lib/logger';
 import { z } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 import { SCHEDULE_GENERATION_SYSTEM_PROMPT } from '../prompts';
@@ -379,7 +380,7 @@ export const multiStageScheduleFlow = ai.defineFlow(
       };
 
     } catch (error) {
-      console.error('[Multi-Stage Flow] Błąd:', error);
+      logger.error('[Multi-Stage Flow] Błąd:', error);
       
       return {
         status: 'failed' as const,
@@ -401,7 +402,7 @@ export async function generateScheduleWithRetry(
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      console.log(`[Multi-Stage Flow] Próba ${attempt}/${maxRetries}`);
+  logger.debug(`[Multi-Stage Flow] Próba ${attempt}/${maxRetries}`);
 
       const result = await multiStageScheduleFlow(input);
 
@@ -409,22 +410,22 @@ export async function generateScheduleWithRetry(
         throw new Error(result.error || 'Nieznany błąd');
       }
 
-      console.log('[Multi-Stage Flow] Sukces!');
+  logger.debug('[Multi-Stage Flow] Sukces!');
       return result;
 
     } catch (error) {
       lastError = error as Error;
-      console.error(`[Multi-Stage Flow] Błąd w próbie ${attempt}:`, error);
+  logger.error(`[Multi-Stage Flow] Błąd w próbie ${attempt}:`, error);
 
       if (attempt < maxRetries) {
         // Exponential backoff
         const delay = Math.pow(2, attempt) * 1000;
-        console.log(`[Multi-Stage Flow] Czekam ${delay}ms przed kolejną próbą...`);
+  logger.debug(`[Multi-Stage Flow] Czekam ${delay}ms przed kolejną próbą...`);
         await new Promise(resolve => setTimeout(resolve, delay));
 
         // Jeśli błąd parsowania, przejdź na szybszy tryb
         if (error instanceof Error && error.message.includes('parsing')) {
-          console.log('[Multi-Stage Flow] Zmieniam na tryb "fast"...');
+          logger.debug('[Multi-Stage Flow] Zmieniam na tryb "fast"...');
           input = { ...input, optimizationLevel: 'fast' };
         }
       }

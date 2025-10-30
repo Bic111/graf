@@ -9,6 +9,7 @@
  */
 
 import {ai, createGenkitWithApiKey} from '@/ai/genkit';
+import { logger } from '@/lib/logger';
 import { getDaysInMonth } from 'date-fns';
 import {z} from 'genkit';
 import { SCHEDULE_GENERATION_SYSTEM_PROMPT } from '../prompts';
@@ -99,7 +100,7 @@ const generateScheduleFlow = ai.defineFlow(
       try {
         aiInput = JSON.parse(input.aiInputV2);
       } catch (e) {
-        console.error('Failed to parse aiInputV2:', e);
+        logger.error('Failed to parse aiInputV2:', e);
         aiInput = null;
       }
     }
@@ -125,23 +126,23 @@ const generateScheduleFlow = ai.defineFlow(
       .replace('{publicHolidaysList}', publicHolidaysList);
 
     try {
-      console.log('[AI] Rozpoczynam generowanie grafiku');
-      console.log('[AI] Model:', 'googleai/gemini-2.5-pro');
+      logger.debug('[AI] Rozpoczynam generowanie grafiku');
+      logger.debug('[AI] Model:', 'googleai/gemini-2.5-pro');
 
       // Pobierz klucz API z Firestore
       let apiKeyFromFirestore: string | null = null;
       try {
         apiKeyFromFirestore = await loadApiKey();
-        console.log('[AI] Klucz API załadowany z Firestore:', !!apiKeyFromFirestore);
+        logger.debug('[AI] Klucz API załadowany z Firestore:', !!apiKeyFromFirestore);
       } catch (e) {
-        console.warn('[AI] Nie udało się załadować klucza z Firestore, używam fallback:', e);
+        logger.warn('[AI] Nie udało się załadować klucza z Firestore, używam fallback:', e);
       }
 
       // Wybierz instancję Genkit - z Firestore lub globalną
       const aiInstance = apiKeyFromFirestore ? createGenkitWithApiKey(apiKeyFromFirestore) : ai;
 
-      console.log('[AI] Liczba pracowników:', useAIInputV2 ? aiInput.employees.length : 'nieznana');
-      console.log('[AI] Miesiąc/Rok:', input.month, '/', input.year);
+  logger.debug('[AI] Liczba pracowników:', useAIInputV2 ? aiInput.employees.length : 'nieznana');
+  logger.debug('[AI] Miesiąc/Rok:', input.month, '/', input.year);
 
       const { output } = await aiInstance.generate({
         model: 'googleai/gemini-2.5-pro',
@@ -149,11 +150,11 @@ const generateScheduleFlow = ai.defineFlow(
         prompt,
       });
 
-      console.log('[AI] Grafik wygenerowany pomyślnie');
+      logger.debug('[AI] Grafik wygenerowany pomyślnie');
       return output as unknown as GenerateScheduleOutput;
 
     } catch (error) {
-      console.error('[AI] Błąd podczas generowania grafiku:', error);
+      logger.error('[AI] Błąd podczas generowania grafiku:', error);
 
       // Bardziej szczegółowy komunikat błędu
       if (error && typeof error === 'object' && 'code' in error) {
@@ -223,7 +224,7 @@ function normalizeScheduleToAIOutputV2(
 
     return converted;
   } catch (e) {
-    console.warn('Failed to normalize schedule:', e);
+    logger.warn('Failed to normalize schedule:', e);
     return schedule;
   }
 }

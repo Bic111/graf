@@ -1,11 +1,12 @@
 import { initializeApp, getApps, getApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { logger } from '@/lib/logger';
 
 const useEmulators = process.env.NEXT_PUBLIC_USE_EMULATORS === 'true';
 
 if (!getApps().length) {
   if (useEmulators) {
-    console.log('[Firebase Admin] Inicjalizuję Firebase Admin SDK dla emulatora');
+  logger.debug('[Firebase Admin] Inicjalizuję Firebase Admin SDK dla emulatora');
     initializeApp();
   } else {
     const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
@@ -31,11 +32,11 @@ if (useEmulators) {
         ssl: false
       });
       (db as any)._emulator = true;
-      console.log('[Firebase Admin] Połączono z emulatorem Firestore na localhost:8080');
+  logger.debug('[Firebase Admin] Połączono z emulatorem Firestore na localhost:8080');
     }
   } catch (e) {
     // Może być już połączony, ignoruj błąd
-    console.warn('[Firebase Admin] Emulator już połączony lub błąd połączenia:', (e as any).message);
+  logger.warn('[Firebase Admin] Emulator już połączony lub błąd połączenia:', (e as any).message);
   }
 }
 

@@ -68,7 +68,7 @@ export const seedInitialData = async (db: Firestore) => {
     // This prevents duplicate entries when page reloads
     logger.debug('Seed initialization skipped (use add-employees-to-db.js script instead)')
   } catch (error) {
-      console.error("Error seeding data:", error);
+      logger.error("Error seeding data:", error);
   }
 };
 

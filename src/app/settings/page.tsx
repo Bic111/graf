@@ -657,8 +657,8 @@ export default function SettingsPage() {
           description: `Limit dla etatu ${limitData.etat} został dodany.`,
         });
       }
-    } catch (error) {
-        console.error('Error submitting limit:', error);
+  } catch (error) {
+    logger.error('Error submitting limit:', error);
         toast({
             title: "Błąd",
             description: "Wystąpił błąd podczas zapisywania limitu.",

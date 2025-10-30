@@ -11,6 +11,7 @@ import { format, isValid, getDaysInMonth } from "date-fns";
 import { getEmploymentLimits } from './data';
 import { loadGuidelines } from './ai-guidelines';
 import { ValidationConfig } from './validation/types';
+import { logger } from '@/lib/logger';
 import { convertEtatToNumber } from './utils';
 
 // Domyślne limity zatrudnienia - fallback jeśli Firestore nie odpowiada
@@ -146,7 +147,7 @@ const formatLeaveDates = (leave: (LeaveRequest | SickLeave)) => {
     } else if (leave.startDate) {
         startDate = new Date(leave.startDate as any);
     } else {
-         console.warn(`Invalid start date type for leave ${leave.id}:`, typeof leave.startDate);
+         logger.warn(`Invalid start date type for leave ${leave.id}:`, typeof leave.startDate);
          return null;
     }
 
@@ -155,12 +156,12 @@ const formatLeaveDates = (leave: (LeaveRequest | SickLeave)) => {
     } else if (leave.endDate) {
         endDate = new Date(leave.endDate as any);
     } else {
-         console.warn(`Invalid end date type for leave ${leave.id}:`, typeof leave.endDate);
+         logger.warn(`Invalid end date type for leave ${leave.id}:`, typeof leave.endDate);
          return null;
     }
 
     if (!isValid(startDate) || !isValid(endDate)) {
-        console.warn(`Invalid leave dates for employee ${leave.employeeId}:`, leave.startDate, leave.endDate);
+  logger.warn(`Invalid leave dates for employee ${leave.employeeId}:`, leave.startDate, leave.endDate);
         return null;
     }
 
@@ -217,12 +218,12 @@ export async function generateScheduleAction(
 
     // Fetch config from Firestore z fallbackami
     const [employmentLimits, aiGuidelines] = await Promise.all([
-        getEmploymentLimits().catch(e => {
-            console.warn('[Firestore] Błąd ładowania employmentLimits:', e);
+    getEmploymentLimits().catch(e => {
+      logger.warn('[Firestore] Błąd ładowania employmentLimits:', e);
             return DEFAULT_EMPLOYMENT_LIMITS;
         }),
-        loadGuidelines().catch(e => {
-            console.warn('[Firestore] Błąd ładowania aiGuidelines:', e);
+    loadGuidelines().catch(e => {
+      logger.warn('[Firestore] Błąd ładowania aiGuidelines:', e);
             return [];
         })
     ]);
@@ -330,7 +331,7 @@ export async function generateScheduleAction(
       // Upewnij się, że zwracany JSON jest poprawny
       if (scheduleStr) {
         try { JSON.parse(scheduleStr); } catch (e) {
-          console.error("[Multi-Stage] Invalid JSON schedule: ", scheduleStr);
+          logger.error("[Multi-Stage] Invalid JSON schedule: ", scheduleStr);
           return { schedule: null, suggestions: null, error: "Wewnętrzny błąd konwersji grafiku (multi-stage)." };
         }
       }
@@ -374,7 +375,7 @@ export async function generateScheduleAction(
     try {
       JSON.parse(scheduleJson);
     } catch(e) {
-      console.error("Converted schedule is invalid JSON: ", scheduleJson);
+      logger.error("Converted schedule is invalid JSON: ", scheduleJson);
       return { schedule: null, suggestions: null, error: "Wewnętrzny błąd konwersji grafiku. Spróbuj wygenerować ponownie." };
     }
 
@@ -388,7 +389,7 @@ export async function generateScheduleAction(
       fixes: workflowResult.fixes ?? [],
     };
   } catch (error) {
-    console.error('[generateScheduleAction] Error:', error instanceof Error ? error.message : String(error));
+    logger.error('[generateScheduleAction] Error:', error instanceof Error ? error.message : String(error));
     const errorMessage = error instanceof Error ? error.message : "Wystąpił nieznany błąd.";
     return { schedule: null, suggestions: null, error: `Nie udało się wygenerować grafiku: ${errorMessage}` };
   }
@@ -435,8 +436,8 @@ export async function getOptimizationSuggestionsAction(
         });
 
         return { suggestions: result.suggestions || null, alerts: result.complianceAlerts || null, error: null };
-    } catch (error) {
-        console.error('[getOptimizationSuggestionsAction] Error:', error instanceof Error ? error.message : String(error));
+  } catch (error) {
+    logger.error('[getOptimizationSuggestionsAction] Error:', error instanceof Error ? error.message : String(error));
         const errorMessage = error instanceof Error ? error.message : "Wystąpił nieznany błąd.";
         return { suggestions: null, alerts: null, error: `Nie udało się pobrać sugestii: ${errorMessage}` };
     }

@@ -1,5 +1,6 @@
 import type { AIGuideline } from '@/lib/types';
 import { collection, doc, getDocs, getDoc, setDoc, addDoc, deleteDoc, query, where, writeBatch, Firestore } from 'firebase/firestore';
+import { logger } from '@/lib/logger';
 
 const GUIDELINES_COLLECTION = 'ai_guidelines';
 const AI_CONFIG_DOC = 'ai_config';
@@ -28,7 +29,7 @@ export const BUILTIN_GUIDELINES: Omit<AIGuideline, 'id'>[] = [
 export async function initializeBuiltinGuidelines(db: Firestore | null) {
   const firestore = db;
   if (!firestore) {
-    console.error('Firestore not available');
+    logger.error('Firestore not available');
     return [];
   }
 
@@ -60,7 +61,7 @@ export async function loadGuidelines(db: Firestore | null): Promise<AIGuideline[
   await initializeBuiltinGuidelines(db); // Przekazanie db
   const firestore = db;
   if (!firestore) {
-    console.error('Firestore not available');
+    logger.error('Firestore not available');
     return [];
   }
 
@@ -75,7 +76,7 @@ export async function loadGuidelines(db: Firestore | null): Promise<AIGuideline[
 export async function saveApiKey(db: Firestore | null, apiKey: string) {
   const firestore = db;
   if (!firestore) {
-    console.error('Firestore not available');
+    logger.error('Firestore not available');
     return;
   }
 
@@ -89,7 +90,7 @@ export async function saveApiKey(db: Firestore | null, apiKey: string) {
 export async function loadApiKey(db: Firestore | null): Promise<string | null> {
   const firestore = db;
   if (!firestore) {
-    console.error('Firestore not available');
+    logger.error('Firestore not available');
     return null;
   }
 

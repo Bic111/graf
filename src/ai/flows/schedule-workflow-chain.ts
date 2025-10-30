@@ -14,6 +14,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {generateSchedule, type GenerateScheduleInput, type GenerateScheduleOutput} from './ai-schedule-generation';
+import { logger } from '@/lib/logger';
 
 // Input schema for workflow chain
 const ScheduleWorkflowInputSchema = z.object({
@@ -55,7 +56,7 @@ export const scheduleWorkflowChain = ai.defineFlow(
     let errors: string[] = [];
 
     // STEP 1: Generate initial schedule
-    console.log('[Workflow Chain] Step 1: Generating initial schedule...');
+  logger.debug('[Workflow Chain] Step 1: Generating initial schedule...');
     const rawSchedule = await generateSchedule(input.scheduleInput as GenerateScheduleInput);
     schedule = typeof rawSchedule.schedule === 'string'
       ? rawSchedule.schedule
@@ -63,14 +64,14 @@ export const scheduleWorkflowChain = ai.defineFlow(
     suggestions = rawSchedule.optimizationSuggestions;
 
     // STEP 2: Validate schedule
-    console.log('[Workflow Chain] Step 2: Validating schedule...');
+  logger.debug('[Workflow Chain] Step 2: Validating schedule...');
     const validation = await validateScheduleSimple(schedule, input.scheduleInput);
     validationScore = validation.score;
     errors = validation.errors;
 
     // STEP 3: Auto-fix if enabled and errors found
     if (input.enableAutoFix && errors.length > 0 && fixAttempts < input.maxRetries!) {
-      console.log(`[Workflow Chain] Step 3: Auto-fixing ${errors.length} errors...`);
+  logger.debug(`[Workflow Chain] Step 3: Auto-fixing ${errors.length} errors...`);
 
       while (fixAttempts < input.maxRetries! && errors.length > 0) {
         fixAttempts++;
@@ -89,7 +90,7 @@ export const scheduleWorkflowChain = ai.defineFlow(
         validationScore = revalidation.score;
         errors = revalidation.errors;
 
-        console.log(`[Workflow Chain] Fix attempt ${fixAttempts}: ${errors.length} errors remaining`);
+  logger.debug(`[Workflow Chain] Fix attempt ${fixAttempts}: ${errors.length} errors remaining`);
 
         // Stop if validation score is good enough
         if (validationScore >= 90) break;

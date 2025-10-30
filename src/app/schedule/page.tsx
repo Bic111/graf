@@ -38,6 +38,7 @@ import { BalanceOptimizerPanel } from '@/components/app/BalanceOptimizerPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import type { DailySchedule, EmploymentTypeLimit } from '@/lib/types';
+import { logger } from '@/lib/logger';
 
 const initialState = {
   schedule: null,
@@ -271,7 +272,7 @@ export default function SchedulePage() {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000); // Hide success message after 3s
     } catch (error) {
-      console.error('Error saving schedule:', error);
+  logger.error('Error saving schedule:', error);
       alert('Wystąpił błąd podczas zapisywania grafiku');
     } finally {
       setIsSaving(false);
@@ -342,7 +343,7 @@ export default function SchedulePage() {
 
       setOptimizationResult(result);
     } catch (e) {
-      console.error('Optimization error', e);
+  logger.error('Optimization error', e);
       setOptimizeError('Wystąpił błąd podczas optymalizacji balansu.');
     } finally {
       setIsOptimizing(false);
@@ -386,7 +387,7 @@ export default function SchedulePage() {
       setOptimizationResult(null);
       setOptimizeError(null);
     } catch (e) {
-      console.error('Accept optimization error', e);
+  logger.error('Accept optimization error', e);
       setOptimizeError('Nie udało się zastosować optymalizacji.');
     }
   };
@@ -486,7 +487,7 @@ export default function SchedulePage() {
       const fileName = `${viewMode}-${format(currentDate, 'yyyy-MM', { locale: pl })}.pdf`;
       pdf.save(fileName);
     } catch (error) {
-      console.error('Error exporting PDF:', error);
+  logger.error('Error exporting PDF:', error);
       alert('Wystąpił błąd podczas eksportu do PDF');
     } finally {
       setIsExporting(false);
@@ -694,7 +695,7 @@ export default function SchedulePage() {
       element.click();
       document.body.removeChild(element);
     } catch (error) {
-      console.error('Error exporting CSV:', error);
+  logger.error('Error exporting CSV:', error);
       alert('Wystąpił błąd podczas eksportu do CSV');
     } finally {
       setIsExporting(false);
@@ -1062,7 +1063,7 @@ export default function SchedulePage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      console.error('Preview payload error', e);
+  logger.error('Preview payload error', e);
       alert('Nie udało się wygenerować podglądu payloadu AI');
     }
   };
