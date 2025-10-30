@@ -55,6 +55,35 @@ Jeśli chcesz testować lokalnie bez internetu:
    npm run dev
    ```
 
+## 🧩 Feature Flags
+
+Ta aplikacja wspiera włączanie/wyłączanie wybranych funkcji za pomocą zmiennych środowiskowych.
+
+### Multi-Stage Flow (Backend)
+
+Steruje wyborem ścieżki generowania grafiku: nowy, wieloetapowy flow (multi-stage) vs. dotychczasowy, jednofazowy flow.
+
+- Zmienna: `NEXT_PUBLIC_USE_MULTI_STAGE`
+- Wartości: `true` (nowy flow) / `false` (stary flow — domyślnie)
+
+Jak włączyć nowy flow:
+
+1) Dodaj do pliku `.env.local` w katalogu głównym projektu:
+
+```
+NEXT_PUBLIC_USE_MULTI_STAGE=true
+```
+
+2) Zapisz i zrestartuj serwer deweloperski.
+
+W PowerShell (Windows) możesz tymczasowo ustawić zmienną tylko na bieżącą sesję terminala:
+
+```powershell
+$env:NEXT_PUBLIC_USE_MULTI_STAGE = "true"; npm run dev
+```
+
+Uwaga: Po zmianie flagi pamiętaj o pełnym restarcie dev servera, aby Next.js odczytał nowe wartości środowiskowe.
+
 ## 📁 Struktura Projektu
 
 ```

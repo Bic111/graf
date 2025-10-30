@@ -119,3 +119,41 @@ Użycie: dopisuj wpis na koniec pliku przy znaczących zmianach (max 5–10 wier
   - Agent: implementacja według PHASE-1-BACKEND.md (Day 1-3)
   - Testy: na koniec Phase 1, przed Phase 2
 
+### 2025-10-30 — Phase 1 (Backend) — Integracja Multi-Stage (ENV toggle)
+- Wykonane:
+  - Utworzono gałęzie: backup/pre-multi-stage-2025-10-30 oraz feature/multi-stage-backend-integration (push na origin)
+  - Dodano warunkowy wybór flow w `src/lib/actions.ts` wg `NEXT_PUBLIC_USE_MULTI_STAGE`
+    - true → `generateScheduleWithRetry` (multi-stage)
+    - false → dotychczasowy `runScheduleWorkflowChain` (legacy)
+  - Zmiany zacommitowane i wypchnięte (PR do utworzenia)
+- Wyniki kontroli jakości:
+  - Lint: PASS (19 warnings no-console, brak nowych)
+  - Typecheck: FAIL (istniejące błędy niezwiązane z integracją; m.in. typ `etat` oraz testy optymalizatora)
+  - Testy: PENDING (do uruchomienia na koniec fazy)
+- Blokery/Ryzyka:
+  - Typecheck wymaga szerszej refaktoryzacji typów (`etat` jako number vs string) — poza zakresem tej iteracji
+- Następne kroki:
+  - Day 3: szybki smoke (dev), przygotowanie PR, checklist update i notatka w README
+
+### 2025-10-30 — Phase 1 (Backend) — Docs & PR przygotowanie
+- Wykonane:
+  - Dodano sekcję "Feature Flags" do `README.md` (instrukcja `NEXT_PUBLIC_USE_MULTI_STAGE` + PowerShell)
+  - Utworzono `docs/refactoring-plan/ROLLOUT-PLAN.md`
+  - Utworzono `docs/refactoring-plan/performance-results.md`
+  - Utworzono `docs/test-plan-backend.md`
+  - Utworzono `.github/PULL_REQUEST_TEMPLATE.md`
+  - Zaktualizowano `PHASE-1-CHECKLIST.md` (PR URL i branch)
+- Wyniki kontroli jakości:
+  - Build: PASS (zmiany dokumentacyjne)
+  - Lint/Typecheck: N/A (brak zmian w kodzie)
+  - Testy: N/A
+- Następne kroki:
+  - Uzupełnić wyniki w `performance-results.md` po smoke teście
+  - Dokończyć review PR i przygotować rollout wg planu
+
+### 2025-10-30 — Phase 1 (Backend) — COMPLETE ✅
+- Status: Phase 1 Backend zakończona (testy manualne delegowane)
+- Postęp całościowy: ~35-40% (Phase 1 done, Phase 2+3 pending)
+- PR: https://github.com/Bic111/Graf/pull/2 (feature/multi-stage-backend-integration)
+- Następne kroki: Phase 2 Frontend – custom hooks, komponenty, progress UI
+

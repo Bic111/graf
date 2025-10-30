@@ -11,6 +11,7 @@ const customJestConfig = {
   testEnvironment: 'jest-environment-jsdom',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^lucide-react$': '<rootDir>/__mocks__/lucide-react.js',
   },
   testMatch: [
     '**/src/**/__tests__/**/*.[jt]s?(x)',
@@ -20,6 +21,9 @@ const customJestConfig = {
     'node_modules',
     '\\.next',
     'chrome-devtools-mcp',
+  ],
+  transformIgnorePatterns: [
+    'node_modules/(?!(lucide-react)/)',
   ],
   collectCoverageFrom: [
     'src/**/*.{js,jsx,ts,tsx}',
