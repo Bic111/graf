@@ -21,16 +21,16 @@
 ### Przygotowanie Środowiska
 
 ```
-[ ] Git zainstalowany i działa (`git --version`)
-[ ] Node.js zainstalowany (`node --version`)
-[ ] npm/pnpm działa (`npm --version`)
-[ ] VS Code otwarty w folderze projektu
-[ ] Terminal w VS Code działa (Ctrl+`)
-[ ] Projekt się kompiluje (`npm run dev`)
-[ ] Aplikacja ładuje się (http://localhost:3000)
+[x] Git zainstalowany i działa (`git --version`)
+[x] Node.js zainstalowany (`node --version`)
+[x] npm/pnpm działa (`npm --version`)
+[x] VS Code otwarty w folderze projektu
+[x] Terminal w VS Code działa (Ctrl+`)
+[~] Projekt się kompiluje (`npm run dev`) — pending smoke test
+[~] Aplikacja ładuje się (http://localhost:3000) — pending smoke test
 ```
 
-**Data przygotowania:** _______________
+**Data przygotowania:** 2025-10-30
 
 **Notes:**
 ```
@@ -63,13 +63,13 @@ _________________________________________________________________________
 ### Sprawdzenie Plików
 
 ```
-[ ] Sprawdzono strukturę src/ai/flows/
-[ ] Plik ai-schedule-generation.ts istnieje (STARY)
-[ ] Sprawdzono czy multi-stage-schedule-generation.ts istnieje
+[x] Sprawdzono strukturę src/ai/flows/
+[x] Plik ai-schedule-generation.ts istnieje (STARY)
+[x] Sprawdzono czy multi-stage-schedule-generation.ts istnieje
 ```
 
 **Czy multi-stage-schedule-generation.ts istnieje?**
-- [ ] TAK - Przejdź do następnej sekcji
+- [x] TAK - Przejdź do następnej sekcji
 - [ ] NIE - Wykonaj kroki tworzenia poniżej
 
 #### Jeśli NIE istnieje - Tworzenie Multi-Stage Flow
@@ -90,11 +90,11 @@ _________________________________________________________________________
 ### Feature Flag Setup
 
 ```
-[ ] Otwarto/utworzono plik .env.local
-[ ] Dodano linię: NEXT_PUBLIC_USE_MULTI_STAGE=false
-[ ] Zapisano plik
-[ ] Sprawdzono .gitignore (czy .env.local jest ignorowany)
-[ ] Dodano .env.local do .gitignore (jeśli trzeba)
+[x] Otwarto/utworzono plik .env.local
+[x] Dodano linię: NEXT_PUBLIC_USE_MULTI_STAGE=false
+[x] Zapisano plik
+[x] Sprawdzono .gitignore (czy .env.local jest ignorowany)
+[x] Dodano .env.local do .gitignore (jeśli trzeba — już był)
 ```
 
 **Zawartość .env.local:**

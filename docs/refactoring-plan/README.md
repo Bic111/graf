@@ -268,3 +268,10 @@
 ---
 
 *Documentation Index - Ostatnia aktualizacja: 29 października 2025*
+ 
+---
+
+## 🧭 Status & logi (operacyjne)
+
+- Bieżący dziennik prac: [STATUS-LOG.md](./STATUS-LOG.md)
+

@@ -1,6 +1,8 @@
+
 'use server';
 
 import { generateSchedule } from "@/ai/flows/ai-schedule-generation";
+import { generateScheduleWithRetry } from "@/ai/flows/multi-stage-schedule-generation";
 import { aiOptimizationSuggestions } from "@/ai/flows/ai-optimization-suggestions";
 import { runScheduleWorkflowChain } from "@/lib/workflows/schedule-workflow-chain";
 import { buildAIInputV2, convertAIOutputV2ToSchedule } from "@/lib/ai-input-builder";
@@ -261,7 +263,7 @@ export async function generateScheduleAction(
       balanceStrategy: 'prefer_fte_1_first',
     };
 
-    const publicHolidayDates = [
+  const publicHolidayDates = [
         "2025-01-01", "2025-01-06", "2025-04-20", "2025-04-21", "2025-05-01", "2025-05-03",
         "2025-06-08", "2025-06-19", "2025-08-15", "2025-11-01", "2025-11-11", "2025-12-25", "2025-12-26"
     ];
@@ -298,6 +300,53 @@ export async function generateScheduleAction(
       employees: employeesWithLimits,
     };
 
+    // Wybór trybu generowania na podstawie flagi środowiskowej
+    const useMultiStage = (process.env.NEXT_PUBLIC_USE_MULTI_STAGE || '').toLowerCase() === 'true';
+
+    if (useMultiStage) {
+      // Uruchom wieloetapowy flow (bez łańcucha workflow), z prostym retry
+      const msResult = await generateScheduleWithRetry({
+        month,
+        year,
+        aiInputV2: JSON.stringify(aiInputV2),
+        requiresUserReview: false,
+        optimizationLevel: 'balanced',
+      });
+
+      if (msResult.status === 'failed') {
+        return {
+          schedule: null,
+          suggestions: msResult.suggestions ? JSON.stringify(msResult.suggestions) : null,
+          error: msResult.error || 'Nie udało się wygenerować grafiku (multi-stage)'.trim(),
+          generatedMonth: month,
+          generatedYear: year,
+          autoFixApplied: false,
+          fixes: [],
+        };
+      }
+
+      const scheduleStr = (msResult.status === 'awaiting_review' ? msResult.draftSchedule : msResult.schedule) || null;
+
+      // Upewnij się, że zwracany JSON jest poprawny
+      if (scheduleStr) {
+        try { JSON.parse(scheduleStr); } catch (e) {
+          console.error("[Multi-Stage] Invalid JSON schedule: ", scheduleStr);
+          return { schedule: null, suggestions: null, error: "Wewnętrzny błąd konwersji grafiku (multi-stage)." };
+        }
+      }
+
+      return {
+        schedule: scheduleStr,
+        suggestions: msResult.suggestions ? JSON.stringify(msResult.suggestions) : null,
+        error: null,
+        generatedMonth: month,
+        generatedYear: year,
+        autoFixApplied: false,
+        fixes: [],
+      };
+    }
+
+    // Domyślnie – istniejący łańcuch workflow
     const workflowResult = await runScheduleWorkflowChain(
       aiInput as any,
       {} as ValidationConfig,

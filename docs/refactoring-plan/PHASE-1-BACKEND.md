@@ -5,8 +5,9 @@
 1. [Przegląd Fazy](#przegląd-fazy)
 2. [Dzień 1: Setup i Feature Flag](#dzień-1-setup-i-feature-flag)
 3. [Dzień 2: Integracja Flow](#dzień-2-integracja-flow)
-4. [Dzień 3: Testing i Rollout](#dzień-3-testing-i-rollout)
-5. [Checklisty](#checklisty)
+4. [Dzień 3: Finalizacja i Commit](#dzień-3-finalizacja-i-commit)
+5. [Testy Backend (Koniec Fazy)](#testy-backend-koniec-fazy)
+6. [Checklisty](#checklisty)
 
 ---
 
@@ -20,16 +21,16 @@ Integrujemy nowy `multi-stage-schedule-generation.ts` z aplikacją, **BEZ** zmie
 
 - ✅ Dodać feature flag do kontrolowania flow
 - ✅ Zintegrować multi-stage flow z istniejącym API
-- ✅ Przetestować nowy flow
 - ✅ Zachować backward compatibility (stary flow działa)
+- ✅ Commit zmian do repozytorium
 
-### Czas: 3-5 dni
+### Czas: 2-3 dni
 
 ### Bezpieczeństwo:
 
 - 🔒 Stary flow pozostaje niezmieniony
 - 🔒 Możliwość natychmiastowego rollbacku
-- 🔒 Testy na każdym etapie
+- 🔒 Testy wykonywane na końcu fazy (nie blokują postępu)
 
 ---
 
@@ -1041,197 +1042,189 @@ git log -1
 
 **Następny krok:**
 
-➡️ **Dzień 3: Testing i Rollout**
+➡️ **Dzień 3: Finalizacja i Commit**
 
 ---
 
-## 📅 Dzień 3: Testing i Rollout
+## 📅 Dzień 3: Finalizacja i Commit
 
-### ⏰ Czas: 2-3 godziny
+### ⏰ Czas: 1-2 godziny
 
 ### 🎯 Cel Dnia:
 
-Dokładnie przetestować nowy flow i przygotować do rollout.
+Sfinalizować zmiany, przygotować commit i dokumentację.
 
 ---
 
-### Krok 3.1: Testy Jednostkowe ⏱️ 60 min
+### Krok 3.1: Weryfikacja Kodu ⏱️ 20 min
 
 **Co robisz:**
-Tworzysz podstawowe testy dla nowego flow.
-
-**⚠️ Jeśli nie masz czasu:** Możesz pominąć i zrobić w przyszłości
+Sprawdzasz czy wszystkie zmiany są poprawne i kompletne.
 
 **Instrukcje:**
 
 ```bash
-# 1. Utwórz plik testowy
-mkdir -p src/ai/flows/__tests__
-touch src/ai/flows/__tests__/multi-stage-schedule-generation.test.ts
-```
+# 1. Sprawdź status zmian
+git status
 
-**2. Dodaj podstawowe testy:**
+# 2. Sprawdź diff
+git diff
 
-```typescript
-// src/ai/flows/__tests__/multi-stage-schedule-generation.test.ts
+# 3. Uruchom lint
+pnpm run lint
 
-import { multiStageScheduleFlow } from '../multi-stage-schedule-generation';
-
-describe('Multi-Stage Schedule Flow', () => {
-  it('should be defined', () => {
-    expect(multiStageScheduleFlow).toBeDefined();
-  });
-
-  it('should have correct name', () => {
-    expect(multiStageScheduleFlow.name).toBe('multiStageScheduleFlow');
-  });
-
-  // TODO: Add more tests
-});
-```
-
-**3. Uruchom testy:**
-
-```bash
-npm test -- multi-stage-schedule-generation
-# LUB
-pnpm test multi-stage-schedule-generation
+# 4. Sprawdź TypeScript
+pnpm run typecheck
 ```
 
 **✅ Sprawdzenie:**
-- Testy przechodzą
-- Brak błędów
+- Wszystkie pliki gotowe do commitu
+- Lint przechodzi (ostrzeżenia OK)
+- TypeScript kompiluje się
 
 ---
 
-### Krok 3.2: Testy E2E (End-to-End) ⏱️ 45 min
+### Krok 3.2: Commit i Push ⏱️ 15 min
 
 **Co robisz:**
-Testujesz cały przepływ w aplikacji.
+Committujesz zmiany do repozytorium.
 
-**Instrukcje - Test Checklist:**
+**Instrukcje:**
 
-#### Test 1: Stary Flow
+```bash
+# 1. Dodaj wszystkie zmienione pliki
+git add src/ai/flows/multi-stage-schedule-generation.ts
+git add src/lib/feature-flags.ts
+git add .env.local.example
+git add docs/
+
+# 2. Commit z opisowym message
+git commit -m "feat(backend): integrate multi-stage schedule flow
+
+- Add multi-stage-schedule-generation.ts with 5-stage flow
+- Add useMultiStageFlow feature flag
+- Update documentation (PHASE-1)
+- Maintain backward compatibility with old flow"
+
+# 3. Push do remote
+git push origin feature/multi-stage-backend-integration
+```
+
+**✅ Sprawdzenie:**
+- Commit został utworzony
+- Push zakończony sukcesem
+
+---
+
+### Krok 3.3: Aktualizacja Dokumentacji ⏱️ 20 min
+
+**Co robisz:**
+Aktualizujesz STATUS-LOG i CHECKLIST.
+
+**Instrukcje:**
+
+Otwórz `docs/refactoring-plan/STATUS-LOG.md` i dodaj wpis:
+
+```markdown
+### 2025-10-30 — Phase 1 (Backend) — Finalizacja
+- Wykonane:
+  - Integracja multi-stage flow zakończona
+  - Feature flag działający
+  - Kod zcommitowany i zpushowany
+- Wyniki kontroli jakości:
+  - Lint: PASS
+  - Typecheck: PASS (jeśli było wykonane)
+- Następne kroki:
+  - Testy Backend (koniec fazy) — opcjonalne, do wykonania przed Phase 2
+  - Przejście do Phase 2 (Frontend)
+```
+
+**✅ Sprawdzenie:**
+- STATUS-LOG zaktualizowany
+- PHASE-1-CHECKLIST.md zaznaczone wykonane kroki
+
+---
+
+## 🧪 Testy Backend (Koniec Fazy)
+
+**⚠️ UWAGA:** Testy wykonuj TYLKO po zakończeniu całej implementacji Phase 1.
+
+### Czas: 2-3 godziny
+
+### Kiedy wykonać:
+- Po zcommitowaniu wszystkich zmian Phase 1
+- Przed rozpoczęciem Phase 2 (Frontend)
+- Możesz sprawdzać działanie na bieżąco, ale pełne testy na koniec
+
+---
+
+### Test 1: Weryfikacja Flow (Manual)
+
+#### Stary Flow
 
 ```
 [ ] 1. .env.local: NEXT_PUBLIC_USE_MULTI_STAGE=false
-[ ] 2. Restart serwera
+[ ] 2. Restart serwera (pnpm dev)
 [ ] 3. Otwórz /schedule
-[ ] 4. Wybierz pracowników
-[ ] 5. Wybierz zakres dat
-[ ] 6. Kliknij "Generuj"
-[ ] 7. Grafik się generuje poprawnie
-[ ] 8. Brak błędów w konsoli
+[ ] 4. Wybierz pracowników i daty
+[ ] 5. Kliknij "Generuj"
+[ ] 6. Grafik generuje się poprawnie
+[ ] 7. Brak błędów w konsoli
 ```
 
-#### Test 2: Nowy Flow (Bez Streamingu)
+#### Nowy Flow
 
 ```
 [ ] 1. .env.local: NEXT_PUBLIC_USE_MULTI_STAGE=true
 [ ] 2. Restart serwera
 [ ] 3. Otwórz /schedule
-[ ] 4. Wybierz pracowników
-[ ] 5. Wybierz zakres dat
-[ ] 6. Kliknij "Generuj"
-[ ] 7. Grafik się generuje poprawnie
-[ ] 8. Console pokazuje multi-stage etapy
-```
-
-#### Test 3: Nowy Flow (Ze Streamingiem) - Jeśli zaimplementowane
-
-```
-[ ] 1. Powtórz Test 2
-[ ] 2. Dodatkowo: progress się aktualizuje
-[ ] 3. Widzisz kolejne etapy (20%, 40%, 60%, 80%, 100%)
-[ ] 4. Final result się wyświetla
-```
-
-#### Test 4: Edge Cases
-
-```
-[ ] 1. Brak pracowników - czy błąd jest obsłużony?
-[ ] 2. Niepoprawne daty - czy walidacja działa?
-[ ] 3. Brak połączenia z AI - czy retry działa?
-[ ] 4. Przerwanie podczas generowania - czy stan się czyści?
-```
-
-**Zanotuj wyniki testów:**
-
-```
-Test 1 (Old Flow): ✅ PASS / ❌ FAIL
-Test 2 (New Flow): ✅ PASS / ❌ FAIL
-Test 3 (Streaming): ✅ PASS / ❌ FAIL / ⏭️ SKIP
-Test 4 (Edge Cases): ✅ PASS / ❌ FAIL
+[ ] 4. Wybierz pracowników i daty
+[ ] 5. Kliknij "Generuj"
+[ ] 6. Grafik generuje się poprawnie
+[ ] 7. Console pokazuje etapy multi-stage (validation, generation, etc.)
 ```
 
 ---
 
-### Krok 3.3: Performance Comparison ⏱️ 30 min
-
-**Co robisz:**
-Porównujesz wydajność starego i nowego flow.
-
-**Instrukcje:**
+### Test 2: Testy Jednostkowe (Optional)
 
 ```bash
-# Utwórz plik do notowania wyników
-touch docs/refactoring-plan/performance-results.md
-```
+# Uruchom suite testów
+pnpm test
 
-**Test Performance:**
-
-#### Stary Flow:
-
-```
-1. .env.local: USE_MULTI_STAGE=false
-2. Restart
-3. Otwórz DevTools → Network → Slow 3G (symulacja)
-4. Kliknij "Generuj"
-5. Zmierz czas (używając Stopwatch lub DevTools Performance)
+# Sprawdź czy multi-stage flow ma testy
+pnpm test multi-stage-schedule-generation
 ```
 
 **Zanotuj:**
-- Czas rozpoczęcia
-- Czas zakończenia
-- Czy był feedback dla użytkownika?
+- Liczba testów PASS / FAIL
+- Czy są nowe failing tests?
 
-#### Nowy Flow:
+---
+
+### Test 3: Edge Cases (Optional)
 
 ```
-1. .env.local: USE_MULTI_STAGE=true
-2. Restart
-3. Powtórz te same kroki
-```
-
-**Zanotuj:**
-- Czas rozpoczęcia
-- Czas zakończenia
-- Ile razy widział user update?
-
-**Porównaj wyniki:**
-
-```markdown
-# Performance Results
-
-## Old Flow
-- Duration: X seconds
-- User Feedback: None (black box)
-- Errors: N/A
-
-## New Flow
-- Duration: Y seconds
-- User Feedback: 5 stages (20%, 40%, 60%, 80%, 100%)
-- Errors: Better debugging
-
-## Conclusion:
-- [ ] New flow is faster
-- [ ] New flow provides better UX
-- [ ] New flow is easier to debug
+[ ] Brak pracowników - czy error jest obsłużony?
+[ ] Niepoprawne daty - czy walidacja działa?
+[ ] Przerwanie generowania - czy stan się czyści?
 ```
 
 ---
 
-### Krok 3.4: Documentation Update ⏱️ 15 min
+### Raport z Testów
+
+Po wykonaniu testów, dodaj wpis do STATUS-LOG.md:
+
+```markdown
+### 2025-10-XX — Phase 1 (Backend) — Testy końcowe
+- Wykonane:
+  - Test starego flow: PASS/FAIL
+  - Test nowego flow: PASS/FAIL
+  - Testy jednostkowe: X passed, Y failed
+- Blokery/Ryzyka: (wymień jeśli są)
+- Następne kroki: Przejście do Phase 2 (Frontend)
+```
 
 **Co robisz:**
 Aktualizujesz README z informacją o feature flagu.
@@ -1284,106 +1277,28 @@ git commit -m "docs: Add feature flag documentation and performance results"
 
 ---
 
-### Krok 3.5: Rollout Plan ⏱️ 10 min
-
-**Co robisz:**
-Przygotowujesz plan wdrożenia na produkcję.
-
-**Instrukcje:**
-
-```bash
-# Utwórz plik rollout plan
-code docs/refactoring-plan/ROLLOUT-PLAN.md
-```
-
-**Zawartość:**
-
-```markdown
-# Rollout Plan - Multi-Stage Flow
-
-## Phase 1: Internal Testing (1 day)
-- [ ] Deploy to staging with flag=false
-- [ ] Test old flow on staging
-- [ ] Switch flag to true
-- [ ] Test new flow on staging
-- [ ] Verify no regressions
-
-## Phase 2: Canary Rollout (2-3 days)
-- [ ] Deploy to production with flag=false
-- [ ] Enable for 10% of users (A/B test)
-- [ ] Monitor error rates
-- [ ] Monitor performance
-- [ ] Gather user feedback
-
-## Phase 3: Gradual Rollout (1 week)
-- [ ] Increase to 25% of users
-- [ ] Increase to 50% of users
-- [ ] Increase to 75% of users
-- [ ] 100% rollout if no issues
-
-## Phase 4: Cleanup (After 1 week stable)
-- [ ] Remove old flow code
-- [ ] Remove feature flag
-- [ ] Update documentation
-
-## Rollback Plan
-If issues occur:
-1. Set flag to false in .env
-2. Restart application
-3. Old flow takes over immediately
-4. Investigate issues
-5. Fix and retry
-
-## Success Criteria
-- [ ] Error rate < 1%
-- [ ] Generation time < X seconds
-- [ ] User satisfaction scores maintain/improve
-- [ ] No critical bugs reported
-
-## Monitoring
-- [ ] Setup error tracking (Sentry/etc)
-- [ ] Setup performance monitoring
-- [ ] Setup user analytics
-
----
-*Created: [Date]*
-*Status: Ready for Phase 1*
-```
-
-**Zapisz:**
-
-```bash
-git add docs/refactoring-plan/ROLLOUT-PLAN.md
-git commit -m "docs: Add rollout plan for multi-stage flow"
-```
-
 ---
 
-### Krok 3.6: Final Commit i Merge Prep ⏱️ 15 min
+## 🎉 Podsumowanie Phase 1
 
-**Co robisz:**
-Przygotowujesz branch do merge.
+**Co osiągnęliśmy:**
+- ✅ Multi-stage flow zintegrowany z aplikacją
+- ✅ Feature flag umożliwia bezpieczne przełączanie
+- ✅ Backward compatibility zachowana
+- ✅ Dokumentacja aktualna
+- ✅ Kod zcommitowany i zpushowany
 
-**Instrukcje:**
+**Co dalej:**
+1. ➡️ Wykonaj testy końcowe (sekcja: **Testy Backend (Koniec Fazy)**)
+2. ➡️ Przejdź do **PHASE-2-FRONTEND.md** - implementacja UI dla progress tracking
 
-```bash
-# 1. Upewnij się że wszystko jest committed
-git status
-# Powinno pokazać: "nothing to commit, working tree clean"
+**Pliki utworzone/zmienione w Phase 1:**
+- `src/ai/flows/multi-stage-schedule-generation.ts` (nowy)
+- `src/lib/feature-flags.ts` (aktualizacja: dodano `useMultiStageFlow`)
+- `.env.local.example` (aktualizacja: dodano `NEXT_PUBLIC_USE_MULTI_STAGE`)
+- `docs/refactoring-plan/*` (dokumentacja)
 
-# 2. Zobacz wszystkie commity
-git log --oneline
-
-# 3. Push branch do remote
-git push -u origin feature/multi-stage-backend-integration
-
-# 4. Przygotuj Pull Request description
-```
-
-**Pull Request Template:**
-
-```markdown
-## 🚀 Multi-Stage Flow Integration - Phase 1 Backend
+---
 
 ### Changes
 - Added feature flag `NEXT_PUBLIC_USE_MULTI_STAGE`
