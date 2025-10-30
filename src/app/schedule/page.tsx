@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { AlertTriangle, Bot, Loader2, Sparkles, FileText, ChevronLeft, ChevronRight, Save, Download, TrendingUp } from "lucide-react";
+import { AlertTriangle, Bot, Loader2, Sparkles, FileText, ChevronLeft, ChevronRight, Save, TrendingUp } from "lucide-react";
 import { useScheduleGeneration } from './hooks/useScheduleGeneration';
 import { useScheduleState } from './hooks/useScheduleState';
 import { ScheduleGenerationPanel } from './components/generation/ScheduleGenerationPanel';
 import { ScheduleProgressBar } from './components/generation/ScheduleProgressBar';
+import { ExportButtons } from './components/actions/ExportButtons';
 import { generateScheduleAction } from '@/lib/actions';
 import { convertAIOutputV2ToSchedule } from '@/lib/ai-input-builder';
 import { validateSchedule } from '@/lib/validation/validator';
@@ -90,8 +91,6 @@ export default function SchedulePage() {
   const enableAIGeneration = isFeatureEnabled('enableAIGeneration');
   const enableValidationPanel = isFeatureEnabled('enableValidationPanel');
   const enableBalanceOptimizerUI = isFeatureEnabled('enableBalanceOptimizerUI');
-  const enableCSVExport = isFeatureEnabled('enableCSVExport');
-  const enablePDFExport = isFeatureEnabled('enablePDFExport');
   const enableTimelineView = isFeatureEnabled('enableTimelineView');
   const enableChartView = isFeatureEnabled('enableChartView');
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -1113,48 +1112,12 @@ export default function SchedulePage() {
                 </>
               )}
             </Button>
-            <div className="flex gap-1">
-              {enablePDFExport && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!schedule || isExporting}
-                  onClick={handleExportPDF}
-                >
-                  {isExporting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Eksportowanie...
-                    </>
-                  ) : (
-                    <>
-                      <Download className="mr-2 h-4 w-4"/>
-                      PDF
-                    </>
-                  )}
-                </Button>
-              )}
-              {enableCSVExport && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!schedule || isExporting}
-                  onClick={handleExportCSV}
-                >
-                  {isExporting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Eksportowanie...
-                    </>
-                  ) : (
-                    <>
-                      <Download className="mr-2 h-4 w-4"/>
-                      CSV
-                    </>
-                  )}
-                </Button>
-              )}
-            </div>
+            <ExportButtons
+              onExportPDF={handleExportPDF}
+              onExportCSV={handleExportCSV}
+              isExporting={isExporting}
+              disabled={!schedule}
+            />
           </div>
         </CardHeader>
         <CardContent className="py-2 px-4">
