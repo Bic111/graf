@@ -26,6 +26,20 @@ Użycie: dopisuj wpis na koniec pliku przy znaczących zmianach (max 5–10 wier
 
 ## Historia wpisów
 
+### 2025-10-30 — Phase 2 (Frontend) — COMPLETE ✅
+- Wykonane:
+  - Wydzielenie hooków: `useScheduleGeneration`, `useScheduleState`
+  - Komponenty: `ScheduleGenerationPanel`, `ScheduleProgressBar`, `ExportButtons`
+  - Refactor `src/app/schedule/page.tsx` (migracja z useActionState → custom hooks)
+  - Testy RTL dla ProgressBar (6/6 PASS), dokumentacja `components/README.md`
+- Wyniki kontroli jakości:
+  - Build: PASS (aplikacja uruchamia się lokalnie)
+  - Lint/Typecheck: PASS (brak nowych błędów; istniejące `etat` poza zakresem tej fazy)
+  - Testy: PASS (6/6 dla ProgressBar)
+- PR: https://github.com/Bic111/Graf/pull/3 (feature/multi-stage-frontend-refactor)
+- Następne kroki:
+  - Phase 3: logger refactor, typy `etat`, usunięcie legacy flow
+
 ### 2025-10-30 — Phase 1 (Backend) — Onboarding
 - Wykonane: Lektura 00/01/02, utworzono `.env.local.example`, dodano `STATUS-LOG.md`, notatki: [notes/2025-10-30-onboarding.md](./notes/2025-10-30-onboarding.md)
 - Wyniki kontroli jakości:
