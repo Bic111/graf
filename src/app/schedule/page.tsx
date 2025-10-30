@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useActionState } from 'react';
 import { AlertTriangle, Bot, Loader2, Sparkles, FileText, ChevronLeft, ChevronRight, Save, Download, TrendingUp } from "lucide-react";
+import { useScheduleGeneration } from './hooks/useScheduleGeneration';
+import { useScheduleState } from './hooks/useScheduleState';
+import { ScheduleGenerationPanel } from './components/generation/ScheduleGenerationPanel';
+import { ScheduleProgressBar } from './components/generation/ScheduleProgressBar';
 import { generateScheduleAction } from '@/lib/actions';
 import { convertAIOutputV2ToSchedule } from '@/lib/ai-input-builder';
 import { validateSchedule } from '@/lib/validation/validator';
@@ -78,7 +81,6 @@ function GenerateButton() {
 }
 
 export default function SchedulePage() {
-  const [state, formAction, isPending] = useActionState(generateScheduleAction, initialState);
   // Balance optimizer state
   const [optimizationResult, setOptimizationResult] = useState<OptimizationResult | null>(null);
   const [isOptimizing, setIsOptimizing] = useState(false);
@@ -96,7 +98,6 @@ export default function SchedulePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [editingDay, setEditingDay] = useState<number | null>(null);
-  const [localSchedule, setLocalSchedule] = useState<Schedule | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -143,67 +144,43 @@ export default function SchedulePage() {
   const { data: employmentLimits } = useCollection<EmploymentTypeLimit>(employmentLimitsCollection);
   const { data: savedSchedule } = useDoc<SavedSchedule>(savedScheduleRef);
 
-  const schedule: Schedule | null = useMemo(() => {
-    // Prioritize local edits
-    if (localSchedule) {
-      return localSchedule;
-    }
+  // NOWE: Custom hooks dla generowania i stanu
+  const {
+    isGenerating,
+    progress,
+    generatedSchedule: generatedScheduleFromHook,
+    suggestions: suggestionsFromHook,
+    error: errorFromHook,
+    generatedMonth,
+    generatedYear,
+    generate,
+  } = useScheduleGeneration({
+    month: getMonth(currentDate) + 1,
+    year: getYear(currentDate),
+    employees: employees || undefined,
+    scheduleParameters: scheduleParameters || undefined,
+    leaveRequests: leaveRequests || undefined,
+    sickLeave: sickLeave || undefined,
+    publicHolidays: publicHolidays || undefined,
+    employmentLimits: employmentLimits || undefined,
+    aiGuidelines,
+    apiKey,
+  });
 
-    // Check if freshly generated schedule matches current month/year
-    if (state.schedule && state.generatedMonth && state.generatedYear) {
-      const generatedMonth = parseInt(state.generatedMonth || '', 10);
-      const generatedYear = parseInt(state.generatedYear || '', 10);
-      if (isNaN(generatedMonth) || isNaN(generatedYear)) {
-        return null;
-      }
-      const currentMonth = getMonth(currentDate) + 1;
-      const currentYear = getYear(currentDate);
+  const {
+    schedule,
+    localSchedule,
+    setLocalSchedule,
+    handleDayEdit: handleDayEditFromHook,
+  } = useScheduleState({
+    currentDate,
+    generatedSchedule: generatedScheduleFromHook,
+    generatedMonth,
+    generatedYear,
+    savedSchedule,
+  });
 
-      // Only use state.schedule if it matches current viewing month
-      if (generatedMonth === currentMonth && generatedYear === currentYear) {
-        try {
-          const parsed = JSON.parse(state.schedule);
-          return parsed;
-        } catch (e) {
-          console.error("Failed to parse schedule JSON", e);
-          return null;
-        }
-      }
-    }
-
-    // Fall back to saved schedule from database
-    if (savedSchedule?.schedule) {
-      return savedSchedule.schedule;
-    }
-    return null;
-  }, [localSchedule, state.schedule, state.generatedMonth, state.generatedYear, currentDate, savedSchedule]);
-
-  // Reset localSchedule when month/year changes
-  useEffect(() => {
-    setLocalSchedule(null);
-  }, [scheduleDocId]);
-
-  // Initialize localSchedule when a NEW AI schedule is generated
-  useEffect(() => {
-    if (state.schedule) {
-      try {
-        const parsed = JSON.parse(state.schedule);
-        // Automatically convert AIOutput v2 format to Schedule if needed
-        const converted = convertAIOutputV2ToSchedule(parsed);
-        setLocalSchedule(converted);
-      } catch (e) {
-        console.error("Failed to parse schedule JSON", e);
-      }
-    }
-  }, [state.schedule]);
-
-  // Capture auto-fix details from action state
-  useEffect(() => {
-    const anyState: any = state as any;
-    if (anyState && Array.isArray(anyState.fixes)) {
-      setAutoFixDetails(anyState.fixes);
-    }
-  }, [state]);
+  // Schedule state teraz zarządzany przez useScheduleState hook
 
   // Memoize schedule to prevent unnecessary re-validation runs
   const memoSchedule = useMemo(() => schedule, [schedule]);
@@ -243,11 +220,11 @@ export default function SchedulePage() {
 
   
   const displayError = useMemo(() => {
-      if (state.schedule && !schedule) {
+      if (generatedScheduleFromHook && !schedule) {
           return "AI zwróciło nieprawidłowy format grafiku. Spróbuj wygenerować ponownie.";
       }
-      return state.error;
-  }, [state.error, state.schedule, schedule]);
+      return errorFromHook;
+  }, [errorFromHook, generatedScheduleFromHook, schedule]);
 
   const handleMonthChange = (direction: 'prev' | 'next') => {
     setCurrentDate(currentDate => direction === 'prev' ? subMonths(currentDate, 1) : addMonths(currentDate, 1));
@@ -266,10 +243,10 @@ export default function SchedulePage() {
   };
 
   const handleSaveSchedule = async () => {
-    const generatedMonth = state.generatedMonth ? parseInt(state.generatedMonth || '', 10) : NaN;
-    const generatedYear = state.generatedYear ? parseInt(state.generatedYear || '', 10) : NaN;
-    const scheduleMonth = !isNaN(generatedMonth) ? generatedMonth : savedSchedule?.month;
-    const scheduleYear = !isNaN(generatedYear) ? generatedYear : savedSchedule?.year;
+    const generatedMonthNum = generatedMonth ? parseInt(generatedMonth || '', 10) : NaN;
+    const generatedYearNum = generatedYear ? parseInt(generatedYear || '', 10) : NaN;
+    const scheduleMonth = !isNaN(generatedMonthNum) ? generatedMonthNum : savedSchedule?.month;
+    const scheduleYear = !isNaN(generatedYearNum) ? generatedYearNum : savedSchedule?.year;
 
     if (!schedule || !scheduleMonth || !scheduleYear || !firestore) return;
 
@@ -285,7 +262,7 @@ export default function SchedulePage() {
         month: scheduleMonth,
         year: scheduleYear,
         schedule,
-        suggestions: state.suggestions || savedSchedule?.suggestions, // Save AI suggestions
+        suggestions: suggestionsFromHook || savedSchedule?.suggestions, // Save AI suggestions
         updatedAt: serverTimestamp(),
         ...(savedSchedule ? {} : { createdAt: serverTimestamp() }),
       };
@@ -820,7 +797,7 @@ export default function SchedulePage() {
   };
 
   const renderScheduleCalendar = () => {
-    if (isPending) {
+    if (isGenerating) {
         return (
           <div className="h-[400px] w-full flex flex-col items-center justify-center space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -836,8 +813,8 @@ export default function SchedulePage() {
     }
 
     // Check if viewing the same month/year as the generated/saved schedule
-    const scheduleMonth = state.generatedMonth ? parseInt(state.generatedMonth) : savedSchedule?.month;
-    const scheduleYear = state.generatedYear ? parseInt(state.generatedYear) : savedSchedule?.year;
+    const scheduleMonth = generatedMonth ? parseInt(generatedMonth) : savedSchedule?.month;
+    const scheduleYear = generatedYear ? parseInt(generatedYear) : savedSchedule?.year;
 
     if (scheduleMonth && scheduleYear) {
       const currentMonth = getMonth(currentDate) + 1; // getMonth returns 0-11, we need 1-12
@@ -1011,7 +988,7 @@ export default function SchedulePage() {
 
   const renderSuggestions = () => {
     // Try to get suggestions from state (freshly generated) or savedSchedule (from database)
-    const suggestionsSource = state.suggestions || savedSchedule?.suggestions;
+    const suggestionsSource = suggestionsFromHook || savedSchedule?.suggestions;
     if (!suggestionsSource) return null;
 
     let suggestionsList = [];
@@ -1022,7 +999,7 @@ export default function SchedulePage() {
         } else if (parsed && Array.isArray(parsed.suggestions)) {
             suggestionsList = parsed.suggestions;
         } else {
-            return <p className="text-sm">{state.suggestions}</p>;
+            return <p className="text-sm">{suggestionsFromHook}</p>;
         }
 
         if (suggestionsList.length === 0) return <p className="text-muted-foreground text-sm">AI nie znalazło żadnych sugestii.</p>;
@@ -1051,108 +1028,61 @@ export default function SchedulePage() {
         );
 
     } catch (e) {
-        return <p className="text-sm">{state.suggestions}</p>;
+        return <p className="text-sm">{suggestionsFromHook}</p>;
     }
   }
 
 
+  const handlePreviewPayload = () => {
+    try {
+      const payload = {
+        month: getMonth(currentDate) + 1,
+        year: getYear(currentDate),
+        employees: employees || [],
+        scheduleParameters: scheduleParameters || {},
+        leaveRequests: leaveRequests || [],
+        sickLeave: sickLeave || [],
+        holidaysISO: (function(){
+          try {
+            const { getPolishHolidaysISO } = require('@/lib/date-utils');
+            return getPolishHolidaysISO(getYear(currentDate), getMonth(currentDate) + 1);
+          } catch { return []; }
+        })(),
+        employmentLimits: employmentLimits || [],
+        objectives: {
+          perEmployeeTarget: true,
+          minimizeDeviation: true,
+          balanceStrategy: 'prefer_fte_1_first'
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-payload-preview-${getYear(currentDate)}-${getMonth(currentDate) + 1}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error('Preview payload error', e);
+      alert('Nie udało się wygenerować podglądu payloadu AI');
+    }
+  };
+
   return (
     <div className="grid gap-6">
-      <Card>
-        <form action={formAction}>
-          <CardHeader className="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 px-4">
-            <div className='mb-2 lg:mb-0'>
-              <CardTitle className="font-headline">Generator Grafików AI</CardTitle>
-              <CardDescription>Stwórz nowy grafik pracy na podstawie dostępności pracowników i parametrów zmian.</CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-                <Select value={(currentDate ? (getMonth(currentDate) + 1) : 1).toString()} onValueChange={handleSelectMonth}>
-                    <SelectTrigger className="w-[150px]">
-                        <SelectValue placeholder="Miesiąc" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {months.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-                <Select value={(currentDate ? getYear(currentDate) : new Date().getFullYear()).toString()} onValueChange={handleSelectYear}>
-                    <SelectTrigger className="w-[100px]">
-                        <SelectValue placeholder="Rok" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {years.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-                <input type="hidden" name="month" value={getMonth(currentDate) + 1} />
-                <input type="hidden" name="year" value={getYear(currentDate)} />
-                <input type="hidden" name="employeeData" value={JSON.stringify(employees || [])} />
-                <input type="hidden" name="scheduleParams" value={JSON.stringify(scheduleParameters || {})} />
-                <input type="hidden" name="leaveRequests" value={JSON.stringify(leaveRequests || [])} />
-                <input type="hidden" name="sickLeave" value={JSON.stringify(sickLeave || [])} />
-                <input type="hidden" name="aiGuidelines" value={aiGuidelines} />
-                <input type="hidden" name="apiKey" value={apiKey} />
-                <input type="hidden" name="publicHolidays" value={JSON.stringify((publicHolidays || []).filter(h => h.active !== false).map(h => h.date))} />
-                <input type="hidden" name="employmentLimits" value={JSON.stringify(employmentLimits || [])} />
-                <input type="hidden" name="objectives" value={JSON.stringify({ perEmployeeTarget: true, minimizeDeviation: true, balanceStrategy: 'prefer_fte_1_first' })} />
-                <GenerateButton />
-                <Button type="button" variant="secondary" className="ml-2" onClick={() => {
-                  try {
-                    const payload = {
-                      month: getMonth(currentDate) + 1,
-                      year: getYear(currentDate),
-                      employees: employees || [],
-                      scheduleParameters: scheduleParameters || {},
-                      leaveRequests: leaveRequests || [],
-                      sickLeave: sickLeave || [],
-                      holidaysISO: (function(){
-                        try {
-                          const { getPolishHolidaysISO } = require('@/lib/date-utils');
-                          return getPolishHolidaysISO(getYear(currentDate), getMonth(currentDate) + 1);
-                        } catch { return []; }
-                      })(),
-                      employmentLimits: employmentLimits || [],
-                      objectives: {
-                        perEmployeeTarget: true,
-                        minimizeDeviation: true,
-                        balanceStrategy: 'prefer_fte_1_first'
-                      }
-                    };
-                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `ai-payload-preview-${getYear(currentDate)}-${getMonth(currentDate) + 1}.json`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                  } catch (e) {
-                    console.error('Preview payload error', e);
-                    alert('Nie udało się wygenerować podglądu payloadu AI');
-                  }
-                }}>Pokaż payload AI</Button>
-                {enableBalanceOptimizerUI && (
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    className="ml-2" 
-                    disabled={!schedule || isOptimizing}
-                    onClick={handleOptimizeBalance}
-                  >
-                    {isOptimizing ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Optymalizowanie...
-                      </>
-                    ) : (
-                      <>
-                        <TrendingUp className="mr-2 h-4 w-4" />
-                        Optymalizuj Balans
-                      </>
-                    )}
-                  </Button>
-                )}
-            </div>
-          </CardHeader>
-        </form>
-      </Card>
+      {/* Generation Panel */}
+      <ScheduleGenerationPanel
+        currentDate={currentDate}
+        isGenerating={isGenerating}
+        onGenerateClick={generate}
+        onOptimizeClick={enableBalanceOptimizerUI ? handleOptimizeBalance : undefined}
+        onPreviewPayloadClick={handlePreviewPayload}
+        onMonthChange={(month) => setCurrentDate(currentDate => set(currentDate, { month: month - 1 }))}
+        onYearChange={(year) => setCurrentDate(currentDate => set(currentDate, { year }))}
+      />
+
+      {/* Progress Bar (NEW) */}
+      <ScheduleProgressBar progress={progress} isGenerating={isGenerating} />
       {/* Calendar Card with View Switcher */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between py-2 px-4">
@@ -1275,7 +1205,7 @@ export default function SchedulePage() {
       )}
 
       {/* Auto-fix Alert */}
-      {state.autoFixApplied && (
+      {autoFixDetails.length > 0 && (
         <>
           <AutoFixAlert onShowDetails={() => setShowAutoFixDetails(true)} />
           <AutoFixDetailsDialog
@@ -1294,15 +1224,15 @@ export default function SchedulePage() {
             <CardTitle>Sugestie Optymalizacji</CardTitle>
           </CardHeader>
           <CardContent>
-            {isPending && !displayError && <p className="text-muted-foreground text-sm">AI analizuje dane...</p>}
-            {!isPending && displayError && (
+            {isGenerating && !displayError && <p className="text-muted-foreground text-sm">AI analizuje dane...</p>}
+            {!isGenerating && displayError && (
               <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Błąd</AlertTitle>
                 <AlertDescription>{displayError}</AlertDescription>
               </Alert>
             )}
-            {!isPending && !displayError && (
+            {!isGenerating && !displayError && (
               renderSuggestions() || <p className="text-muted-foreground text-sm">Uruchom generator, aby otrzymać sugestie.</p>
             )}
           </CardContent>
