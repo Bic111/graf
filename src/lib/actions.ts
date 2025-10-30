@@ -360,7 +360,18 @@ export async function generateScheduleAction(
     );
 
     if (!workflowResult.schedule) {
-      const errorMsg = workflowResult.stats.error || "AI nie wygenerowało grafiku. Możliwe, że podane parametry są niewystarczające lub sprzeczne.";
+      // Ensure error is always a string (Genkit may return structured error objects)
+      let errorMsg = "AI nie wygenerowało grafiku. Możliwe, że podane parametry są niewystarczające lub sprzeczne.";
+      if (workflowResult.stats.error) {
+        if (typeof workflowResult.stats.error === 'string') {
+          errorMsg = workflowResult.stats.error;
+        } else if (typeof workflowResult.stats.error === 'object' && workflowResult.stats.error !== null) {
+          // Handle structured error objects (e.g., {type, message})
+          errorMsg = (workflowResult.stats.error as any).message 
+            || JSON.stringify(workflowResult.stats.error)
+            || errorMsg;
+        }
+      }
       return {
         schedule: null,
         suggestions: workflowResult.suggestions ?? null,
