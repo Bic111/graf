@@ -1022,11 +1022,19 @@ export default function SchedulePage() {
 
         return (
             <ul className="space-y-2 text-sm">
-                {processedSuggestions.map((suggestion: string, index: number) => (
-                    <li key={index} className="flex gap-2">
-                        <Sparkles className="h-4 w-4 mt-1 text-primary flex-shrink-0" /> <span>{suggestion}</span>
-                    </li>
-                ))}
+                {processedSuggestions.map((suggestion: any, index: number) => {
+                    // Handle both string suggestions and structured objects {type, title, message}
+                    const suggestionText = typeof suggestion === 'string' 
+                      ? suggestion 
+                      : (suggestion?.message || suggestion?.title || JSON.stringify(suggestion));
+                    
+                    return (
+                      <li key={index} className="flex gap-2">
+                          <Sparkles className="h-4 w-4 mt-1 text-primary flex-shrink-0" /> 
+                          <span>{suggestionText}</span>
+                      </li>
+                    );
+                })}
             </ul>
         );
 
