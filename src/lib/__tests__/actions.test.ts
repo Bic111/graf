@@ -5,7 +5,8 @@ import { Employee, EmploymentTypeLimit, EmployeeWithLimits, ScheduleParameters, 
 import { generateScheduleAction } from '@/lib/actions';
 import { getEmploymentLimits } from '@/lib/data';
 import { loadGuidelines } from '@/lib/ai-guidelines';
-import { runScheduleWorkflowChain } from '@/lib/workflows/schedule-workflow-chain';
+// DEPRECATED: Testing legacy flow (kept for backward compatibility testing)
+import { runScheduleWorkflowChain } from '@/lib/workflows/_DEPRECATED_schedule-workflow-chain';
 import { buildAIInputV2 } from '@/lib/ai-input-builder';
 
 // Mockowanie zależności

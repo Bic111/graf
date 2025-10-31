@@ -1,4 +1,16 @@
 /**
+ * ⚠️ DEPRECATED: Legacy Single-Stage Schedule Workflow Chain
+ * 
+ * This file contains the OLD single-stage workflow implementation.
+ * It is kept for backward compatibility and as a fallback while the new
+ * multi-stage flow is being validated in production.
+ * 
+ * DO NOT USE for new features. Use multi-stage-schedule-generation.ts instead.
+ * 
+ * TODO: Remove this file after multi-stage flow is validated (after ~1 week in production)
+ * 
+ * ---
+ * 
  * Schedule Workflow Chain (Etap 8.3-8.5)
  *
  * Flow: AI generate → validate → auto-fix → re-validate → (retry if errors and retries < max)

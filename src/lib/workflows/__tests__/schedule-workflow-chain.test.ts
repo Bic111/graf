@@ -1,5 +1,6 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
-import { runScheduleWorkflowChain } from '../schedule-workflow-chain';
+// DEPRECATED: Testing legacy workflow chain
+import { runScheduleWorkflowChain } from '../_DEPRECATED_schedule-workflow-chain';
 import { validateSchedule } from '../../validation/validator';
 import { autoFixSchedule } from '../../validation/auto-fix';
 import { generateSchedule } from '../../../ai/flows/ai-schedule-generation';

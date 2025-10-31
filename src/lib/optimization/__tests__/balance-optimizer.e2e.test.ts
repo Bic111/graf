@@ -5,7 +5,8 @@
  */
 
 import { optimizeScheduleBalance } from '@/lib/optimization/balance-optimizer';
-import { runScheduleWorkflowChain } from '@/lib/workflows/schedule-workflow-chain';
+// DEPRECATED: Testing legacy flow
+import { runScheduleWorkflowChain } from '@/lib/workflows/_DEPRECATED_schedule-workflow-chain';
 import { validateSchedule } from '@/lib/validation/validator';
 import { buildAIInputV2 } from '@/lib/ai-input-builder';
 import type { Schedule, Employee, ScheduleParameters, EmployeeWithLimits, EmploymentTypeLimit } from '@/lib/types';

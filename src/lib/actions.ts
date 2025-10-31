@@ -4,7 +4,9 @@
 import { generateSchedule } from "@/ai/flows/ai-schedule-generation";
 import { generateScheduleWithRetry } from "@/ai/flows/multi-stage-schedule-generation";
 import { aiOptimizationSuggestions } from "@/ai/flows/ai-optimization-suggestions";
-import { runScheduleWorkflowChain } from "@/lib/workflows/schedule-workflow-chain";
+// DEPRECATED: Legacy single-stage flow (kept for backward compatibility)
+// TODO: Remove after multi-stage flow is fully validated in production
+import { runScheduleWorkflowChain } from "@/lib/workflows/_DEPRECATED_schedule-workflow-chain";
 import { buildAIInputV2, convertAIOutputV2ToSchedule } from "@/lib/ai-input-builder";
 import { ScheduleParameters, Employee, LeaveRequest, Schedule, SickLeave, DailyShiftSettings, ShiftRow, ShiftSetting, EmploymentTypeLimit, EmployeeWithLimits, AIObjectives, DailySchedule, AIInputV2, AIGuideline } from "./types";
 import { format, isValid, getDaysInMonth } from "date-fns";
@@ -302,6 +304,7 @@ export async function generateScheduleAction(
     };
 
     // Wybór trybu generowania na podstawie flagi środowiskowej
+    // DEPRECATED: Legacy flow will be removed after multi-stage is validated in production
     const useMultiStage = (process.env.NEXT_PUBLIC_USE_MULTI_STAGE || '').toLowerCase() === 'true';
 
     if (useMultiStage) {
@@ -347,7 +350,8 @@ export async function generateScheduleAction(
       };
     }
 
-    // Domyślnie – istniejący łańcuch workflow
+    // DEPRECATED: Legacy single-stage workflow (fallback for safety)
+    // Uses old workflow chain until multi-stage is fully validated
     const workflowResult = await runScheduleWorkflowChain(
       aiInput as any,
       {} as ValidationConfig,
