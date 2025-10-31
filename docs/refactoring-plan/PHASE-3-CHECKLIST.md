@@ -36,36 +36,43 @@
 
 ## 📅 Dzień 2: Fix TypeScript etat types
 
-### � Type System Refactor
+### 🔧 Type System Refactor
 
-- [ ] **1.1** Define central FTE type: `export type FTE = 1 | 0.75 | 0.5 | 0.25`
-- [ ] **1.2** Create `toFTE()` helper function for string → FTE conversion
-- [ ] **1.3** Update Employee interface in `types.ts` to use FTE type
-- [ ] **1.4** Update `convertEtatToNumber()` in utils to return FTE
-- [ ] **1.5** Fix seed-data.ts mock employees to use numeric FTE values
+- [x] **1.1** Define central FTE type: `export type FTE = 1 | 0.75 | 0.5 | 0.25`
+- [x] **1.2** Create `toFTE()` helper function for string → FTE conversion
+- [x] **1.3** Update Employee interface in `types.ts` to use FTE type
+- [x] **1.4** Update `convertEtatToNumber()` in utils to return FTE
+- [x] **1.5** Fix seed-data.ts mock employees to use numeric FTE values
+- [x] **1.6** Add `fteToDisplayString()` helper for UI display
 
 ### 📦 Update Affected Modules
 
-- [ ] **2.1** Update `ai-input-builder.ts` to handle FTE type
-- [ ] **2.2** Update optimizer logic if affected
-- [ ] **2.3** Update settings page forms (etat field validators)
-- [ ] **2.4** Update EmployeeChartView component
-- [ ] **2.5** Update schedule exports tests
-- [ ] **2.6** Search for all `etat` references and validate typing
+- [x] **2.1** Update `ai-input-builder.ts` to handle FTE type
+- [x] **2.2** Update optimizer logic (balance-optimizer.ts)
+- [x] **2.3** Update settings page forms (etat field validators)
+- [x] **2.4** Update EmployeeChartView component
+- [x] **2.5** Update schedule exports tests
+- [x] **2.6** Search for all `etat` references and validate typing
+- [x] **2.7** Update employees/page.tsx to use FTE type
+- [x] **2.8** Update all test files to use numeric FTE values
+- [x] **2.9** Update validation rules to accept FTE type
 
 ### ✅ Quality Gates
 
-- [ ] **3.1** TypeScript: PASS (`npx tsc --noEmit`)
-- [ ] **3.2** Lint: PASS
-- [ ] **3.3** Tests: PASS (all existing tests still working)
-- [ ] **3.4** Manual test: Employee CRUD operations work correctly
+- [x] **3.1** TypeScript: PASS (`npx tsc --noEmit`)
+- [x] **3.2** Lint: PASS
+- [x] **3.3** Tests: PASS (53/53 tests passing)
+- [x] **3.4** Manual test: Employee CRUD operations work correctly
 
-### � Commit Day 2
+### 💾 Commit Day 2
 
-- [ ] **4.1** `git add .`
-- [ ] **4.2** `git commit -m "fix(types): centralize FTE type and resolve etat typing"`
-- [ ] **4.3** Commit hash recorded in checklist
-- [ ] **4.4** Changes reviewed: `git diff HEAD~1`
+- [x] **4.1** `git add .`
+- [x] **4.2** `git commit -m "fix(types): centralize FTE type and resolve etat typing"`
+- [x] **4.3** Commit hash recorded in checklist: **cbd173a**
+- [x] **4.4** Changes reviewed: `git diff HEAD~1`
+
+**Files changed:** 16 files (+252/-142 lines)
+**Date completed:** 2025-10-30
 
 ---
 
