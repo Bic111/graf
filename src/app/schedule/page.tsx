@@ -7,7 +7,7 @@ import { useScheduleState } from './hooks/useScheduleState';
 import { ScheduleGenerationPanel } from './components/generation/ScheduleGenerationPanel';
 import { ScheduleProgressBar } from './components/generation/ScheduleProgressBar';
 import { ExportButtons } from './components/actions/ExportButtons';
-import { generateScheduleAction } from '@/lib/actions';
+import { generateScheduleAction, indexScheduleForRAGAction } from '@/lib/actions';
 import { convertAIOutputV2ToSchedule } from '@/lib/ai-input-builder';
 import { validateSchedule } from '@/lib/validation/validator';
 import jsPDF from 'jspdf';
@@ -19,9 +19,10 @@ import type { ValidationResult, ValidationConfig } from '@/lib/validation/types'
 import type { OptimizationResult } from '@/lib/optimization/balance-optimizer';
 import { optimizeScheduleBalance } from '@/lib/optimization/balance-optimizer';
 import { useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
-import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { format, getDaysInMonth, startOfMonth, getDay, addMonths, subMonths, getYear, getMonth, set, differenceInMinutes } from 'date-fns';
 import { pl } from 'date-fns/locale';
+import { logger } from '@/lib/logger';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -99,6 +100,7 @@ export default function SchedulePage() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [editingDay, setEditingDay] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
@@ -242,6 +244,39 @@ export default function SchedulePage() {
     return employee ? `${employee.firstName.charAt(0)}. ${employee.lastName}` : 'Nieznany';
   };
 
+  const handleClearSchedule = async () => {
+    if (!firestore) return;
+
+    const currentMonth = getMonth(currentDate) + 1;
+    const currentYear = getYear(currentDate);
+
+    const confirmed = window.confirm(
+      `Czy na pewno chcesz wyczyścić grafik dla ${format(currentDate, 'LLLL yyyy', { locale: pl })}?\n\nTa operacja usunie wszystkie dane wygenerowanego grafiku z bazy danych.`
+    );
+
+    if (!confirmed) return;
+
+    setIsClearing(true);
+
+    try {
+      const docId = `${currentMonth}-${currentYear}`;
+      const scheduleRef = doc(firestore, 'schedules', docId);
+
+      // Delete the schedule document completely from Firestore
+      await deleteDoc(scheduleRef);
+
+      // Clear local state
+      setLocalSchedule(null);
+
+      alert('Grafik został wyczyszczony');
+    } catch (error) {
+      logger.error('[SchedulePage:clearSchedule] Błąd czyszczenia grafiku:', error);
+      alert('Wystąpił błąd podczas czyszczenia grafiku');
+    } finally {
+      setIsClearing(false);
+    }
+  };
+
   const handleSaveSchedule = async () => {
     const generatedMonthNum = generatedMonth ? parseInt(generatedMonth || '', 10) : NaN;
     const generatedYearNum = generatedYear ? parseInt(generatedYear || '', 10) : NaN;
@@ -258,26 +293,49 @@ export default function SchedulePage() {
       const docId = `${scheduleMonth}-${scheduleYear}`;
       const scheduleRef = doc(firestore, 'schedules', docId);
 
+      // Zbuduj obiekt scheduleData - warunkowo exclude suggestions jeśli jest undefined
       const scheduleData: SavedSchedule = {
         month: scheduleMonth,
         year: scheduleYear,
         schedule,
-        suggestions: suggestionsFromHook || savedSchedule?.suggestions, // Save AI suggestions
         updatedAt: serverTimestamp(),
         ...(savedSchedule ? {} : { createdAt: serverTimestamp() }),
       };
 
+      // Dodaj suggestions tylko jeśli ma wartość (nie undefined)
+      const suggestionsValue = suggestionsFromHook || savedSchedule?.suggestions;
+      if (suggestionsValue !== undefined) {
+        scheduleData.suggestions = suggestionsValue;
+      }
+
       await setDoc(scheduleRef, scheduleData, { merge: true });
 
+      // ETAP 1: Indeksuj grafik do RAG (nieblokujące - nie czekamy na wynik)
+      if (employees && employees.length > 0) {
+        indexScheduleForRAGAction(scheduleData, employees).catch(error => {
+          // Nie blokuj zapisu jeśli indexing się nie powiedzie
+          logger.warn('[SchedulePage] Błąd indeksowania do RAG (nieblokujące):', error);
+        });
+      }
+
       setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000); // Hide success message after 3s
+      // WAŻNE: Użyj useEffect zamiast inline setTimeout, aby uniknąć memory leak
+      // Zmieniamy na state-driven w componentDidUpdate patrz poniżej
     } catch (error) {
-  logger.error('Error saving schedule:', error);
+      logger.error('[SchedulePage:handleSaveSchedule] Błąd zapisu grafiku:', error);
       alert('Wystąpił błąd podczas zapisywania grafiku');
     } finally {
       setIsSaving(false);
     }
   };
+
+  // Cleanup timeout dla saveSuccess message - uniknięcie memory leak
+  useEffect(() => {
+    if (!saveSuccess) return;
+
+    const timer = setTimeout(() => setSaveSuccess(false), 3000);
+    return () => clearTimeout(timer); // Cleanup: wyczyść timeout jeśli komponent się unmountuje
+  }, [saveSuccess]);
 
   const handleDayEdit = (day: number, updatedDaySchedule: DailySchedule) => {
     if (!schedule) return;
@@ -346,7 +404,7 @@ export default function SchedulePage() {
 
       setOptimizationResult(result);
     } catch (e) {
-  logger.error('Optimization error', e);
+      logger.error('[SchedulePage:optimizeBalance] Błąd optymalizacji balansu:', e);
       setOptimizeError('Wystąpił błąd podczas optymalizacji balansu.');
     } finally {
       setIsOptimizing(false);
@@ -390,7 +448,7 @@ export default function SchedulePage() {
       setOptimizationResult(null);
       setOptimizeError(null);
     } catch (e) {
-  logger.error('Accept optimization error', e);
+      logger.error('[SchedulePage:handleAcceptOptimization] Błąd zastosowania optymalizacji:', e);
       setOptimizeError('Nie udało się zastosować optymalizacji.');
     }
   };
@@ -490,7 +548,7 @@ export default function SchedulePage() {
       const fileName = `${viewMode}-${format(currentDate, 'yyyy-MM', { locale: pl })}.pdf`;
       pdf.save(fileName);
     } catch (error) {
-  logger.error('Error exporting PDF:', error);
+      logger.error('[SchedulePage:handleExportPDF] Błąd eksportu do PDF:', error);
       alert('Wystąpił błąd podczas eksportu do PDF');
     } finally {
       setIsExporting(false);
@@ -698,7 +756,7 @@ export default function SchedulePage() {
       element.click();
       document.body.removeChild(element);
     } catch (error) {
-  logger.error('Error exporting CSV:', error);
+      logger.error('[SchedulePage:handleExportCSV] Błąd eksportu do CSV:', error);
       alert('Wystąpił błąd podczas eksportu do CSV');
     } finally {
       setIsExporting(false);
@@ -1074,7 +1132,7 @@ export default function SchedulePage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-  logger.error('Preview payload error', e);
+      logger.error('[SchedulePage:downloadPayloadPreview] Błąd podglądu payloadu AI:', e);
       alert('Nie udało się wygenerować podglądu payloadu AI');
     }
   };
@@ -1125,9 +1183,11 @@ export default function SchedulePage() {
               )}
             </Button>
             <ExportButtons
+              onClear={handleClearSchedule}
               onExportPDF={handleExportPDF}
               onExportCSV={handleExportCSV}
               isExporting={isExporting}
+              isClearing={isClearing}
               disabled={!schedule}
             />
           </div>

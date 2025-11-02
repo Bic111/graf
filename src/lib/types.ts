@@ -4,6 +4,133 @@
  */
 export type FTE = 1 | 0.75 | 0.5 | 0.25;
 
+// Const array of valid FTE values - use for validation
+export const VALID_FTE_VALUES: readonly FTE[] = [1, 0.75, 0.5, 0.25] as const;
+
+/**
+ * Type guard do sprawdzenia czy wartość jest válida FTE
+ * Przydatne do runtime walidacji i type narrowing
+ *
+ * @param value - Wartość do sprawdzenia
+ * @returns true jeśli value jest poprawnym FTE
+ *
+ * @example
+ * ```typescript
+ * const etat = getUserInput();
+ * if (isFTE(etat)) {
+ *   // TypeScript wie że etat jest teraz type FTE
+ *   const employee: Employee = { ..., etat };
+ * }
+ * ```
+ */
+export function isFTE(value: unknown): value is FTE {
+  return VALID_FTE_VALUES.includes(value as FTE);
+}
+
+/**
+ * Konwertuje wartość na FTE z runtime walidacją
+ * Rzuca błąd jeśli wartość nie jest poprawnym FTE
+ *
+ * @param value - Wartość do konwersji
+ * @param context - Opcjonalny kontekst dla komunikatu błędu
+ * @returns Validated FTE
+ * @throws Error jeśli value nie jest poprawnym FTE
+ *
+ * @example
+ * ```typescript
+ * try {
+ *   const etat = validateFTE(userInput, 'EmployeeForm');
+ *   // Teraz etat jest type FTE
+ * } catch (e) {
+ *   console.error('Invalid FTE:', e.message);
+ * }
+ * ```
+ */
+export function validateFTE(value: unknown, context?: string): FTE {
+  if (isFTE(value)) {
+    return value;
+  }
+
+  const ctx = context ? `[FTE:validate:${context}]` : '[FTE:validate]';
+  const validValues = VALID_FTE_VALUES.join(', ');
+  throw new Error(
+    `${ctx} Zła wartość FTE: ${JSON.stringify(value)}. ` +
+    `Poprawne wartości: ${validValues}`
+  );
+}
+
+/**
+ * Sprawdza czy wartość jest poprawnym FTE - vraca wartość lub fallback
+ * Bezpieczniejsza wersja validateFTE() która nie rzuca błędu
+ *
+ * @param value - Wartość do sprawdzenia
+ * @param fallback - Fallback FTE jeśli walidacja nie powiedzie się
+ * @param logger - Opcjonalna funkcja do logowania błędów
+ * @returns Valid FTE lub fallback
+ */
+export function parseFTE(
+  value: unknown,
+  fallback: FTE = 1,
+  logger?: { warn: (msg: string) => void }
+): FTE {
+  if (isFTE(value)) {
+    return value;
+  }
+
+  logger?.warn(
+    `[FTE:parse] Zła wartość FTE: ${JSON.stringify(value)}, ` +
+    `używam fallback: ${fallback}`
+  );
+
+  return fallback;
+}
+
+/**
+ * Konwertuje FTE do godzin tygodniowych (standard polski)
+ * 1.0 FTE = 40h/tydzień
+ *
+ * @param fte - Full-Time Equivalent
+ * @returns Godziny tygodniowe
+ */
+export function fteToWeeklyHours(fte: FTE): number {
+  const baseHours = 40; // Standard 40h/tydzień dla 1.0 FTE
+  return baseHours * fte;
+}
+
+/**
+ * Konwertuje FTE do godzin miesięcznych (przybliżenie 4.33 tygodni)
+ * 1.0 FTE = 173.2h/miesiąc (40 * 4.33)
+ *
+ * @param fte - Full-Time Equivalent
+ * @returns Godziny miesięczne (przybliżone)
+ */
+export function fteToMonthlyHours(fte: FTE): number {
+  const baseHours = 40; // Standard 40h/tydzień
+  const weeksPerMonth = 4.33; // Przybliżenie
+  return Math.round(baseHours * fte * weeksPerMonth);
+}
+
+/**
+ * Konwertuje godziny tygodniowe na FTE
+ * Zwraca najblizsze poprawne FTE
+ *
+ * @param hours - Godziny tygodniowe
+ * @returns Najbliższe poprawne FTE
+ */
+export function hoursToFTE(hours: number): FTE {
+  const baseHours = 40;
+  const ratio = hours / baseHours;
+
+  // Znajdź najbliższe poprawne FTE
+  const distances = VALID_FTE_VALUES.map(fte => ({
+    fte,
+    distance: Math.abs(fte - ratio),
+  }));
+
+  distances.sort((a, b) => a.distance - b.distance);
+  return distances[0].fte;
+}
+
 export type Employee = {
   id: string;
   firstName: string;
@@ -13,7 +140,8 @@ export type Employee = {
   status: 'Aktywny' | 'Na urlopie' | 'Chorobowe';
   etat: FTE; // Full-Time Equivalent (1, 0.75, 0.5, 0.25)
   weeklyHours?: number; // Expected hours per week
-  monthlyHours?: number; // Expected hours per month
+  monthlyHours?: number; // Expected hours per month (soft target)
+  monthlyMax?: number; // HARD CAP - nie przekracza, nigdy! (P0.1 fix)
   quarterlyHours?: number; // Expected hours per quarter
 };
 
@@ -83,9 +211,21 @@ export type DailyShiftSettings = {
   morning?: ShiftSetting;
   middle?: ShiftSetting;
   afternoon?: ShiftSetting;
-  // Dynamic shifts can be added as additional properties
-  [key: string]: any;
 };
+
+// Type guard helper do sprawdzenia czy settings ma rows format
+export function hasRowsFormat(settings: DailyShiftSettings): settings is { rows: ShiftRow[] } {
+  return !!settings.rows && Array.isArray(settings.rows);
+}
+
+// Type guard helper do sprawdzenia czy settings ma old format
+export function hasLegacyFormat(settings: DailyShiftSettings): settings is {
+  morning: ShiftSetting;
+  middle: ShiftSetting;
+  afternoon: ShiftSetting;
+} {
+  return !!(settings.morning && settings.middle && settings.afternoon);
+}
 
 export type ScheduleParameters = {
   id?: string;
@@ -157,6 +297,7 @@ export type EmployeeWithLimits = Employee & {
     dailyMax: number;
     weeklyMax: number;
     monthlyTarget: number;
+    monthlyMax: number; // HARD CAP - nie przekracza! (P0.1 fix)
     quarterlyMax?: number;
   };
 };
@@ -189,6 +330,7 @@ export type AIInputV2 = {
       dailyMax: number;
       weeklyMax: number;
       monthlyTarget: number;
+      monthlyMax: number; // HARD CAP - NIGDY nie przekraczać! (P0.1 fix)
       quarterlyMax?: number;
     };
   }>;

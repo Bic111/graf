@@ -4,17 +4,19 @@
 import { generateSchedule } from "@/ai/flows/ai-schedule-generation";
 import { generateScheduleWithRetry } from "@/ai/flows/multi-stage-schedule-generation";
 import { aiOptimizationSuggestions } from "@/ai/flows/ai-optimization-suggestions";
+import { geminiRateLimiter } from "@/lib/rate-limiter";
 // DEPRECATED: Legacy single-stage flow (kept for backward compatibility)
 // TODO: Remove after multi-stage flow is fully validated in production
 import { runScheduleWorkflowChain } from "@/lib/workflows/_DEPRECATED_schedule-workflow-chain";
 import { buildAIInputV2, convertAIOutputV2ToSchedule } from "@/lib/ai-input-builder";
-import { ScheduleParameters, Employee, LeaveRequest, Schedule, SickLeave, DailyShiftSettings, ShiftRow, ShiftSetting, EmploymentTypeLimit, EmployeeWithLimits, AIObjectives, DailySchedule, AIInputV2, AIGuideline } from "./types";
+import { ScheduleParameters, Employee, LeaveRequest, Schedule, SickLeave, DailyShiftSettings, ShiftRow, ShiftSetting, EmploymentTypeLimit, EmployeeWithLimits, AIObjectives, DailySchedule, AIInputV2, AIGuideline, hasLegacyFormat, SavedSchedule } from "./types";
 import { format, isValid, getDaysInMonth } from "date-fns";
 import { getEmploymentLimits } from './data';
 import { loadGuidelines } from './ai-guidelines';
 import { ValidationConfig } from './validation/types';
 import { logger } from '@/lib/logger';
 import { convertEtatToNumber } from './utils';
+import { indexScheduleForRAG } from '@/ai/flows/scheduleRAG'; // ETAP 1: Auto-indexing po zapisaniu
 
 // Domyślne limity zatrudnienia - fallback jeśli Firestore nie odpowiada
 const DEFAULT_EMPLOYMENT_LIMITS: EmploymentTypeLimit[] = [
@@ -115,16 +117,17 @@ function convertNewToOldParams(newParams: ScheduleParameters) {
             });
         }
         // Fallback dla starego formatu (backward compatibility)
-        else if (dailySettings.morning && dailySettings.middle && dailySettings.afternoon) {
+        else if (hasLegacyFormat(dailySettings)) {
             employeeCounts[day] = {
                 morning: dailySettings.morning.count,
                 middle: dailySettings.middle.count,
                 afternoon: dailySettings.afternoon.count,
             };
 
+            // Zmienne z legacy format są teraz fully typed
             shifts.forEach(shift => {
                 if (shiftTimes[shift] === undefined) {
-                    const shiftSetting = dailySettings[shift as keyof DailyShiftSettings] as ShiftSetting;
+                    const shiftSetting = dailySettings[shift as keyof Omit<typeof dailySettings, 'rows'>] as ShiftSetting;
                     if (shiftSetting) {
                         shiftTimes[shift] = {
                             start: shiftSetting.start,
@@ -190,7 +193,8 @@ function mapEmploymentLimitsToEmployees(
       limits: {
         dailyMax: limit?.dailyMax || 10,
         weeklyMax: limit?.weeklyMax || (etatNum === 1 ? 40 : 30),
-        monthlyTarget: limit?.monthlyMax || (etatNum === 1 ? 160 : 120),
+        monthlyTarget: limit?.monthlyMax || (etatNum === 1 ? 160 : 120), // soft goal
+        monthlyMax: limit?.monthlyMax || (etatNum === 1 ? 160 : 120), // P0.1: Hard cap - NIGDY nie przekraczaj!
         quarterlyMax: limit?.quarterlyMax || (etatNum === 1 ? 480 : 360),
       },
     };
@@ -308,6 +312,21 @@ export async function generateScheduleAction(
     const useMultiStage = (process.env.NEXT_PUBLIC_USE_MULTI_STAGE || '').toLowerCase() === 'true';
 
     if (useMultiStage) {
+      // WAŻNE: Czekaj na rate limiter - chroni przed nadmiernymi zapytaniami do Gemini API
+      // Limit: 60 requests per minute (Google free tier)
+      const rateLimitStatus = await (async () => {
+        await geminiRateLimiter.acquire();
+        return { acquired: true };
+      })();
+
+      if (!rateLimitStatus.acquired) {
+        return {
+          schedule: null,
+          suggestions: null,
+          error: 'Zbyt wiele zapytań. Spróbuj ponownie za chwilę.',
+        };
+      }
+
       // Uruchom wieloetapowy flow (bez łańcucha workflow), z prostym retry
       const msResult = await generateScheduleWithRetry({
         month,
@@ -456,4 +475,31 @@ export async function getOptimizationSuggestionsAction(
         const errorMessage = error instanceof Error ? error.message : "Wystąpił nieznany błąd.";
         return { suggestions: null, alerts: null, error: `Nie udało się pobrać sugestii: ${errorMessage}` };
     }
+}
+
+/**
+ * ETAP 1: Server Action do indeksowania grafiku do RAG po zapisaniu
+ * Wywoływane z schedule/page.tsx po udanym zapisie grafiku
+ */
+export async function indexScheduleForRAGAction(
+  scheduleData: SavedSchedule,
+  employeesData: Employee[]
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    if (!scheduleData || !employeesData || employeesData.length === 0) {
+      return { success: false, error: 'Brak danych do indeksowania' };
+    }
+
+    await indexScheduleForRAG(scheduleData, employeesData);
+    
+    logger.debug('[RAG Action] Grafik zindeksowany pomyślnie:', `${scheduleData.month}-${scheduleData.year}`);
+    return { success: true };
+  } catch (error) {
+    // Nie blokuj zapisu grafiku jeśli indexing się nie powiedzie
+    logger.error('[RAG Action] Błąd indeksowania:', error);
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Nieznany błąd indeksowania' 
+    };
+  }
 }

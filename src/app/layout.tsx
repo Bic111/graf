@@ -4,6 +4,7 @@ import { SidebarProvider, Sidebar, SidebarTrigger } from '@/components/ui/sideba
 import { Toaster } from '@/components/ui/toaster';
 import { MainNav } from '@/components/app/main-nav';
 import { FirebaseClientProvider } from '@/firebase';
+import { ErrorBoundary } from '@/components/app/error-boundary';
 
 export const metadata: Metadata = {
   title: 'GrafikManager Lokalnie',
@@ -25,23 +26,25 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
-        <FirebaseClientProvider>
-          <SidebarProvider defaultOpen={true}>
-            <div className="flex min-h-screen w-full bg-background">
-              <Sidebar className="border-r w-64 bg-card" collapsible="offcanvas">
-                <MainNav />
-              </Sidebar>
-              <div className="flex flex-1 flex-col">
-                <header className="border-b bg-background flex items-center px-4 h-14">
-                  <SidebarTrigger />
-                </header>
-                <main className="flex-1 overflow-auto p-4 sm:p-8">
-                  {children}
-                </main>
+        <ErrorBoundary>
+          <FirebaseClientProvider>
+            <SidebarProvider defaultOpen={true}>
+              <div className="flex min-h-screen w-full bg-background">
+                <Sidebar className="border-r w-64 bg-card" collapsible="offcanvas">
+                  <MainNav />
+                </Sidebar>
+                <div className="flex flex-1 flex-col">
+                  <header className="border-b bg-background flex items-center px-4 h-14">
+                    <SidebarTrigger />
+                  </header>
+                  <main className="flex-1 overflow-auto p-4 sm:p-8">
+                    {children}
+                  </main>
+                </div>
               </div>
-            </div>
-          </SidebarProvider>
-        </FirebaseClientProvider>
+            </SidebarProvider>
+          </FirebaseClientProvider>
+        </ErrorBoundary>
         <Toaster />
       </body>
     </html>

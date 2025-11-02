@@ -19,7 +19,7 @@ import { logger } from '@/lib/logger';
  */
 export function setDocumentNonBlocking<T extends Record<string, any>>(docRef: DocumentReference, data: T, options: SetOptions) {
   setDoc(docRef, data, options).catch(error => {
-    logger.error('setDoc failed:', error);
+    logger.error('[FirestoreUpdates:setDocumentNonBlocking] Błąd operacji setDoc:', error);
     errorEmitter.emit(
       'permission-error',
       new FirestorePermissionError({
@@ -41,7 +41,7 @@ export function setDocumentNonBlocking<T extends Record<string, any>>(docRef: Do
 export function addDocumentNonBlocking<T extends Record<string, any>>(colRef: CollectionReference, data: T) {
   const promise = addDoc(colRef, data)
     .catch(error => {
-      logger.error('addDoc failed:', error);
+      logger.error('[FirestoreUpdates:addDocumentNonBlocking] Błąd operacji addDoc:', error);
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({
@@ -63,7 +63,7 @@ export function addDocumentNonBlocking<T extends Record<string, any>>(colRef: Co
 export function updateDocumentNonBlocking<T extends Record<string, any>>(docRef: DocumentReference, data: Partial<T>) {
   setDoc(docRef, data, { merge: true })
     .catch(error => {
-      logger.error('setDoc (merge) failed:', error);
+      logger.error('[FirestoreUpdates:updateDocumentNonBlocking] Błąd operacji aktualizacji (merge):', error);
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({
@@ -83,7 +83,7 @@ export function updateDocumentNonBlocking<T extends Record<string, any>>(docRef:
 export function deleteDocumentNonBlocking(docRef: DocumentReference) {
   deleteDoc(docRef)
     .catch(error => {
-      logger.error('deleteDoc failed:', error);
+      logger.error('[FirestoreUpdates:deleteDocumentNonBlocking] Błąd operacji deleteDoc:', error);
       errorEmitter.emit(
         'permission-error',
         new FirestorePermissionError({

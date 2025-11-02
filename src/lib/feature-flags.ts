@@ -83,9 +83,9 @@ export function getFeatureFlags(): FeatureFlags {
       return { ...DEFAULT_FEATURE_FLAGS, ...parsed };
     }
   } catch (error) {
-    logger.warn('Failed to parse feature flags from localStorage:', error);
+    logger.warn('[FeatureFlags:getFeatureFlags] Błąd parsowania feature flags z localStorage:', error);
   }
-  
+
   return DEFAULT_FEATURE_FLAGS;
 }
 
@@ -96,13 +96,13 @@ export function setFeatureFlags(flags: Partial<FeatureFlags>): void {
   if (typeof window === 'undefined') {
     return;
   }
-  
+
   try {
     const current = getFeatureFlags();
     const updated = { ...current, ...flags };
     localStorage.setItem('feature_flags', JSON.stringify(updated));
   } catch (error) {
-    logger.error('Failed to save feature flags to localStorage:', error);
+    logger.error('[FeatureFlags:setFeatureFlags] Błąd zapisu feature flags do localStorage:', error);
   }
 }
 
@@ -113,11 +113,11 @@ export function resetFeatureFlags(): void {
   if (typeof window === 'undefined') {
     return;
   }
-  
+
   try {
     localStorage.removeItem('feature_flags');
   } catch (error) {
-    logger.error('Failed to reset feature flags:', error);
+    logger.error('[FeatureFlags:resetFeatureFlags] Błąd resetowania feature flags:', error);
   }
 }
 

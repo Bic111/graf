@@ -136,122 +136,146 @@ export default function EmployeesPage() {
 
     const onEmployeeSubmit = (values: z.infer<typeof employeeSchema>) => {
         if (!firestore || !employeesCollection) return;
-        if (editingEmployee) {
-            const docRef = doc(firestore, 'employees', editingEmployee.id);
-            updateDocumentNonBlocking(docRef, { ...values, etat: values.etat as FTE });
+        try {
+            if (editingEmployee) {
+                const docRef = doc(firestore, 'employees', editingEmployee.id);
+                updateDocumentNonBlocking(docRef, { ...values, etat: values.etat as FTE });
+                toast({
+                    title: "Pracownik zaktualizowany",
+                    description: "Dane pracownika zostały pomyślnie zaktualizowane.",
+                });
+            } else {
+                const newEmployee = {
+                    ...values,
+                    etat: values.etat as FTE,
+                    skills: []
+                };
+                addDocumentNonBlocking(employeesCollection, newEmployee);
+                toast({
+                    title: "Pracownik dodany",
+                    description: "Nowy pracownik został pomyślnie dodany.",
+                });
+            }
+            setIsSheetOpen(false);
+            employeeForm.reset();
+        } catch (error) {
             toast({
-                title: "Pracownik zaktualizowany",
-                description: "Dane pracownika zostały pomyślnie zaktualizowane.",
-            });
-        } else {
-            const newEmployee = {
-                ...values,
-                etat: values.etat as FTE,
-                skills: []
-            };
-            addDocumentNonBlocking(employeesCollection, newEmployee);
-            toast({
-                title: "Pracownik dodany",
-                description: "Nowy pracownik został pomyślnie dodany.",
+                title: "Błąd",
+                description: error instanceof Error ? error.message : "Nie udało się zapisać pracownika",
+                variant: "destructive"
             });
         }
-        setIsSheetOpen(false);
-        employeeForm.reset();
     };
 
     const onLeaveSubmit = (values: z.infer<typeof leaveSchema>) => {
         if (!firestore || !leavesCollection) return;
 
-        // Check for conflicts with approved sick leaves
-        const conflictingSickLeave = sickLeaves?.find(sickLeave => {
-            if (sickLeave.employeeId !== values.employeeId || sickLeave.status !== 'approved') return false;
+        try {
+            // Check for conflicts with approved sick leaves
+            const conflictingSickLeave = sickLeaves?.find(sickLeave => {
+                if (sickLeave.employeeId !== values.employeeId || sickLeave.status !== 'approved') return false;
 
-            const sickStart = toDate(sickLeave.startDate);
-            const sickEnd = toDate(sickLeave.endDate);
-            const leaveStart = values.dateRange.from;
-            const leaveEnd = values.dateRange.to;
+                const sickStart = toDate(sickLeave.startDate);
+                const sickEnd = toDate(sickLeave.endDate);
+                const leaveStart = values.dateRange.from;
+                const leaveEnd = values.dateRange.to;
 
-            // Check if date ranges overlap (with null checks)
-            if (!sickStart || !sickEnd) return false;
-            return (leaveStart <= sickEnd && leaveEnd >= sickStart);
-        });
+                // Check if date ranges overlap (with null checks)
+                if (!sickStart || !sickEnd) return false;
+                return (leaveStart <= sickEnd && leaveEnd >= sickStart);
+            });
 
-        if (conflictingSickLeave) {
-            const conflictStart = toDate(conflictingSickLeave.startDate);
-            const conflictEnd = toDate(conflictingSickLeave.endDate);
-            if (conflictStart && conflictEnd) {
-                toast({
-                    title: "Konflikt ze zwolnieniem lekarskim",
-                    description: `Nie można dodać urlopu. Pracownik ma już zarejestrowane zwolnienie lekarskie od ${format(conflictStart, "PPP", {locale: pl})} do ${format(conflictEnd, "PPP", {locale: pl})}.`,
-                    variant: "destructive",
-                });
-                return;
+            if (conflictingSickLeave) {
+                const conflictStart = toDate(conflictingSickLeave.startDate);
+                const conflictEnd = toDate(conflictingSickLeave.endDate);
+                if (conflictStart && conflictEnd) {
+                    toast({
+                        title: "Konflikt ze zwolnieniem lekarskim",
+                        description: `Nie można dodać urlopu. Pracownik ma już zarejestrowane zwolnienie lekarskie od ${format(conflictStart, "PPP", {locale: pl})} do ${format(conflictEnd, "PPP", {locale: pl})}.`,
+                        variant: "destructive",
+                    });
+                    return;
+                }
             }
+
+            const newLeave = {
+                employeeId: values.employeeId,
+                startDate: values.dateRange.from,
+                endDate: values.dateRange.to,
+                status: 'approved', // Default to approved for simplicity
+                reason: values.reason || 'Urlop',
+            };
+            addDocumentNonBlocking(leavesCollection, newLeave);
+
+            toast({
+                title: "Dodano urlop",
+                description: `Zaplanowano urlop dla pracownika od ${format(values.dateRange.from, "PPP", {locale: pl})} do ${format(values.dateRange.to, "PPP", {locale: pl})}.`,
+            });
+
+            leaveForm.reset({ employeeId: '', reason: '', dateRange: undefined });
+        } catch (error) {
+            toast({
+                title: "Błąd",
+                description: error instanceof Error ? error.message : "Nie udało się dodać urlopu",
+                variant: "destructive"
+            });
         }
-
-        const newLeave = {
-            employeeId: values.employeeId,
-            startDate: values.dateRange.from,
-            endDate: values.dateRange.to,
-            status: 'approved', // Default to approved for simplicity
-            reason: values.reason || 'Urlop',
-        };
-        addDocumentNonBlocking(leavesCollection, newLeave);
-
-        toast({
-            title: "Dodano urlop",
-            description: `Zaplanowano urlop dla pracownika od ${format(values.dateRange.from, "PPP", {locale: pl})} do ${format(values.dateRange.to, "PPP", {locale: pl})}.`,
-        });
-
-        leaveForm.reset({ employeeId: '', reason: '', dateRange: undefined });
     };
 
     const onSickLeaveSubmit = (values: z.infer<typeof sickLeaveSchema>) => {
         if (!firestore || !sickLeavesCollection) return;
 
-        // Check for conflicts with approved leave requests
-        const conflictingLeave = leaves?.find(leave => {
-            if (leave.employeeId !== values.employeeId || leave.status !== 'approved') return false;
+        try {
+            // Check for conflicts with approved leave requests
+            const conflictingLeave = leaves?.find(leave => {
+                if (leave.employeeId !== values.employeeId || leave.status !== 'approved') return false;
 
-            const leaveStart = toDate(leave.startDate);
-            const leaveEnd = toDate(leave.endDate);
-            const sickStart = values.dateRange.from;
-            const sickEnd = values.dateRange.to;
+                const leaveStart = toDate(leave.startDate);
+                const leaveEnd = toDate(leave.endDate);
+                const sickStart = values.dateRange.from;
+                const sickEnd = values.dateRange.to;
 
-            // Check if date ranges overlap (with null checks)
-            if (!leaveStart || !leaveEnd) return false;
-            return (sickStart <= leaveEnd && sickEnd >= leaveStart);
-        });
+                // Check if date ranges overlap (with null checks)
+                if (!leaveStart || !leaveEnd) return false;
+                return (sickStart <= leaveEnd && sickEnd >= leaveStart);
+            });
 
-        if (conflictingLeave) {
-            const conflictStart = toDate(conflictingLeave.startDate);
-            const conflictEnd = toDate(conflictingLeave.endDate);
-            if (conflictStart && conflictEnd) {
-                toast({
-                    title: "Konflikt z urlopem",
-                    description: `Nie można dodać zwolnienia. Pracownik ma już zatwierdzony urlop od ${format(conflictStart, "PPP", {locale: pl})} do ${format(conflictEnd, "PPP", {locale: pl})}.`,
-                    variant: "destructive",
-                });
-                return;
+            if (conflictingLeave) {
+                const conflictStart = toDate(conflictingLeave.startDate);
+                const conflictEnd = toDate(conflictingLeave.endDate);
+                if (conflictStart && conflictEnd) {
+                    toast({
+                        title: "Konflikt z urlopem",
+                        description: `Nie można dodać zwolnienia. Pracownik ma już zatwierdzony urlop od ${format(conflictStart, "PPP", {locale: pl})} do ${format(conflictEnd, "PPP", {locale: pl})}.`,
+                        variant: "destructive",
+                    });
+                    return;
+                }
             }
+
+            const newSickLeave = {
+                employeeId: values.employeeId,
+                startDate: values.dateRange.from,
+                endDate: values.dateRange.to,
+                status: 'approved', // Default to approved
+                notes: values.notes || 'Zwolnienie lekarskie',
+                createdAt: new Date(),
+            };
+            addDocumentNonBlocking(sickLeavesCollection, newSickLeave);
+
+            toast({
+                title: "Dodano zwolnienie lekarskie",
+                description: `Zarejestrowano zwolnienie dla pracownika od ${format(values.dateRange.from, "PPP", {locale: pl})} do ${format(values.dateRange.to, "PPP", {locale: pl})}.`,
+            });
+
+            sickLeaveForm.reset({ employeeId: '', notes: '', dateRange: undefined });
+        } catch (error) {
+            toast({
+                title: "Błąd",
+                description: error instanceof Error ? error.message : "Nie udało się dodać zwolnienia lekarskiego",
+                variant: "destructive"
+            });
         }
-
-        const newSickLeave = {
-            employeeId: values.employeeId,
-            startDate: values.dateRange.from,
-            endDate: values.dateRange.to,
-            status: 'approved', // Default to approved
-            notes: values.notes || 'Zwolnienie lekarskie',
-            createdAt: new Date(),
-        };
-        addDocumentNonBlocking(sickLeavesCollection, newSickLeave);
-
-        toast({
-            title: "Dodano zwolnienie lekarskie",
-            description: `Zarejestrowano zwolnienie dla pracownika od ${format(values.dateRange.from, "PPP", {locale: pl})} do ${format(values.dateRange.to, "PPP", {locale: pl})}.`,
-        });
-
-        sickLeaveForm.reset({ employeeId: '', notes: '', dateRange: undefined });
     };
 
     const deleteLeave = async (leaveId: string) => {

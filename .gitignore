@@ -44,3 +44,19 @@ next-env.d.ts
 firebase-debug.log
 firestore-debug.log
 .aider*
+
+# kosz - folder ze starymi plikami zawierającymi wrażliwe dane
+kosz/
+
+# local development
+emulator-data/
+__db_scheduleRAG.json
+.claude/
+.factory/
+.vs/
+*.bat
+nul
+
+# IDE
+.vscode/
+.idea/

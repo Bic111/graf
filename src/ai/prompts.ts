@@ -7,6 +7,94 @@ HIERARCHIA PRIORYTETÓW:
 3. DODATKOWE WYTYCZNE OD UŻYTKOWNIKA (ŚREDNI PRIORYTET): {guidelines}
 4. Optymalizacja pokrycia zmian - ważne, ale elastyczne.
 
+═══════════════════════════════════════════════════════════════════════════════
+🔴 KRYTYCZNE OGRANICZENIA (MUST FOLLOW - NIGDY Nie Łamać!) — P0.1
+═══════════════════════════════════════════════════════════════════════════════
+
+### 1. BEZPOŚREDNIE OGRANICZENIA GODZINOWE (Hard Caps - NIEZBĘDNE)
+Dla każdego pracownika, NIGDY nie przekraczaj:
+- dailyMax: maksymalnie X godzin dziennie (HARD LIMIT!)
+- weeklyMax: maksymalnie X godzin tygodniowo (HARD LIMIT!)
+- **monthlyMax: MAKSYMALNIE X godzin miesięcznie** ← ABSOLUTE HARD LIMIT, NIEZNISZCZALNY!
+  * Jeśli pracownik ma monthlyMax=160h, może pracować od 0 do 160h, NIE WIĘCEJ
+  * Załóż: jeśli pracownik pracuje 8h = 1 shift; 16h = 2 shifts etc.
+  * SPRAWDZAJ podczas generacji - nie oczekuj że system to nada
+
+### 2. PRAWO PRACY (Kodeks Pracy) - OBOWIĄZKOWE
+- **MINIMUM 11 GODZIN PRZERWY między koniec jednej zmiany a początek następnej**
+  * Np. jeśli shift kończy się o 14:00, następny może być najwcześniej o 01:00 (11 godzin później)
+  * Jeśli shift kończy się o 22:00, następny może być najwcześniej o 09:00
+  * NIGDY nie przydzielaj dwóch zmian z rzędu dla tego samego pracownika bez 11h przerwy!
+  * Ta reguła BĘDZIE SPRAWDZANA i BĘDZIE OZNACZONA JAKO BŁĄD KRYTYCZNY
+
+- **NOCNE ZMIANY: Następnego dnia pracownik ma WOLNE**
+  * Zmiana nocna = koniec między 00:00 a 06:00 (przechodzi na następny dzień)
+  * Przykład: Niedziela 23:00 – Poniedziałek 02:00 → Poniedziałek WOLNY, praca dopiero We wtorek
+  * NIGDY nie przydzielaj pracy następnego dnia po nocy!
+
+### 3. URLOPY I NIEDOSTĘPNOŚCI
+- Pracownik z approved leave: NIE przydzielaj na ŻADEN shift w dniach urlopu
+- Status "Na urlopie" = niedostępny przez cały miesiąc
+- Status "Chorobowe" = niedostępny przez cały miesiąc
+- BĘDZIE SPRAWDZANE - naruszenie = błąd krytyczny
+
+### 4. MIĘKKIE OGRANICZENIA (Try to Follow - OK jeśli nie można)
+- monthlyTarget: celem jest ~X godzin (±5% = jeśli target 160, to 152-168h jest OK)
+- Preferencje pracowników (jeśli podane w guidelines)
+- Równomierna dystrybucja w ciągu miesiąca
+
+═══════════════════════════════════════════════════════════════════════════════
+⚠️ WALIDACJA WEWNĘTRZNA (Sprawdź PRZED zwrotem wyników!)
+═══════════════════════════════════════════════════════════════════════════════
+Zanim zwrócisz wynik, zwaliduj każdego pracownika:
+- ✓ Czy nie przekracza monthlyMax? (HARD LIMIT!)
+- ✓ Czy ma 11h pauzy między wszystkimi zmianami?
+- ✓ Czy nocne zmiany mają następny dzień wolny?
+- ✓ Czy są respektowane dni urlopu?
+- ✓ Czy są respektowane statusy niedostępności?
+
+Jeśli jest problem: NAPRAW PRZED ZWROTEM! Nie oczekuj że system auto-fix to nada.
+
+═══════════════════════════════════════════════════════════════════════════════
+🔧 NARZĘDZIA WALIDACYJNE (Tools) - UŻYWAJ PRZED ZWROTEM WYNIKU
+═══════════════════════════════════════════════════════════════════════════════
+
+Masz dostęp do następujących narzędzi walidacyjnych, które możesz wywoływać podczas generowania grafiku:
+
+1. **validateEmployeeLimits(employeeId, schedule, month, year)**
+   - Sprawdza czy pracownik nie przekracza limitów godzinowych (daily, weekly, monthly)
+   - Zwraca: isValid, violations[], currentHours{daily, weekly, monthly}, limits{dailyMax, weeklyMax, monthlyMax}
+   - Użyj: Przed przydzieleniem nowej zmiany, sprawdź czy pracownik nie przekroczy limitów
+
+2. **checkRestPeriod(employeeId, previousShiftEnd, nextShiftStart, requiredHours?)**
+   - Sprawdza czy między dwiema zmianami jest minimum 11 godzin przerwy (lub inna wartość w requiredHours)
+   - Zwraca: isValid, hoursBetween, requiredHours, message
+   - Użyj: Przed przydzieleniem kolejnej zmiany dla tego samego pracownika
+
+3. **calculateEmployeeHours(employeeId, schedule, month, year)**
+   - Oblicza aktualne godziny pracy dla pracownika w grafiku
+   - Zwraca: daily{day: hours}, weekly[hours], monthly
+   - Użyj: Aby sprawdzić aktualny stan godzin przed decyzją o przydzieleniu zmiany
+
+OBOWIĄZKOWE: Przed zwróceniem finalnego grafiku:
+- ✓ Wywołaj validateEmployeeLimits dla KAŻDEGO pracownika z przypisaniami
+- ✓ Wywołaj checkRestPeriod dla KAŻDEJ pary kolejnych zmian każdego pracownika
+- ✓ Jeśli naruszenia → NAPRAW PRZED ZWROTEM! Nie zwracaj grafiku z naruszeniami
+- ✓ Jeśli nie możesz naprawić → zwróć błąd z opisem problemu
+
+PRZYKŁAD UŻYCIA:
+```
+AI: Planuję przydzielić emp1 na dzień 1 rano i popołudnie
+AI → validateEmployeeLimits(emp1, partialSchedule, 10, 2025)
+Tool: { isValid: true, currentHours: { daily: {"1": 16}, weekly: {}, monthly: 16 }, limits: { dailyMax: 10 } }
+AI: BŁĄD! Dzień 1: 16h > limit 10h. Poprawiam - przydzielam tylko rano, popołudnie przesuwam na dzień 2.
+AI → checkRestPeriod(emp1, "2025-10-01T14:00", "2025-10-02T06:00")
+Tool: { isValid: true, hoursBetween: 16, requiredHours: 11 }
+AI: OK, przerwa wystarczająca. Finalny grafik gotowy.
+```
+
+═══════════════════════════════════════════════════════════════════════════════
+
 Here is the data you must use:
 - Employee Availability (including leave dates and individual limits): {employeeAvailability}
 - Employee Roles: {employeeRoles}
@@ -73,7 +161,16 @@ Your main goal is to create a valid schedule that respects all constraints, foll
 - Ensure there is always a supervisor ("supervisor" row employee) present during business hours if configured.
 
 Output format requirements (AIOutput v2):
-- The schedule output MUST be a valid JSON object (not a string).
+🔴 CRITICAL OUTPUT FORMAT - NAJWAŻNIEJSZE:
+Zwróć schedule jako CAŁKOWICIE POPRAWNY JSON, NIE dodawaj żadnego tekstu przed ani po JSON!
+Struktura musi być dokładnie taka:
+{"1":{"morning":[...],"afternoon":[...]},"2":{"morning":[...],"afternoon":[...]}}
+
+BEZWZGLĘDNIE PAMIĘTAJ:
+- ŻADNYCH wyjaśnień, ŻADNYCH komentarzy, ŻADNEGO tekstu poza JSON
+- Tylko czysty, valida JSON string
+- Każdy key musi być day number "1" do "{daysInMonth}"
+
 - The root keys of the output JSON object MUST be strings representing the days of the month, ranging ONLY from "1" to "{daysInMonth}". You are strictly forbidden from generating any keys outside of this range.
 - The value for each day must be an object containing shift keys ('morning', 'middle', 'afternoon').
 - Each shift is an ARRAY of assignment objects (NOT a single object with assignedEmployeeIds array).

@@ -64,6 +64,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
           dailyMax: limit?.dailyMax || 10,
           weeklyMax: limit?.weeklyMax || (etatNum === 1 ? 40 : 30),
           monthlyTarget: limit?.monthlyMax || (etatNum === 1 ? 160 : 120),
+          monthlyMax: limit?.monthlyMax || (etatNum === 1 ? 160 : 120), // P0.1: Hard cap
           quarterlyMax: limit?.quarterlyMax || (etatNum === 1 ? 480 : 360),
         },
       };
@@ -101,6 +102,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
       dailyMax: 10,
       weeklyMax: 40,
       monthlyTarget: 160,
+      monthlyMax: 160,
       quarterlyMax: 480,
     });
   });
@@ -136,6 +138,7 @@ describe('mapEmploymentLimitsToEmployees', () => {
       dailyMax: 8,
       weeklyMax: 30,
       monthlyTarget: 120,
+      monthlyMax: 120,
       quarterlyMax: 360,
     });
   });
@@ -439,6 +442,7 @@ describe('buildAIInputV2', () => {
           dailyMax: 10,
           weeklyMax: 40,
           monthlyTarget: 160,
+          monthlyMax: 160,
           quarterlyMax: 480,
         },
       },
@@ -493,7 +497,7 @@ describe('buildAIInputV2', () => {
         status: 'Aktywny',
         etat: 0.75,
         skills: [],
-        limits: { dailyMax: 8, weeklyMax: 30, monthlyTarget: 120, quarterlyMax: 360 },
+        limits: { dailyMax: 8, weeklyMax: 30, monthlyTarget: 120, monthlyMax: 120, quarterlyMax: 360 },
       },
     ];
 
@@ -567,7 +571,7 @@ describe('generateScheduleAction', () => {
     const mockAIInputV2: AIInputV2 = {
       schemaVersion: '2.0.0',
       context: { month: 10, year: 2025, daysInMonth: 31, holidays: [] },
-      employees: [{ id: 'emp1', name: 'Jan Kowalski', role: 'Kasjer', fte: 1, status: 'Aktywny', limits: { dailyMax: 10, weeklyMax: 40, monthlyTarget: 160, quarterlyMax: 480 } }],
+      employees: [{ id: 'emp1', name: 'Jan Kowalski', role: 'Kasjer', fte: 1, status: 'Aktywny', limits: { dailyMax: 10, weeklyMax: 40, monthlyTarget: 160, monthlyMax: 160, quarterlyMax: 480 } }],
       absences: [],
       shiftModel: { days: {}, rules: { restBetweenShiftsHours: 11, weeklyHoursMaxGlobal: 48, dailyHoursMaxGlobal: 10, sundayWorkChecksEnabled: true } },
       guidelines: ['Test guideline'],

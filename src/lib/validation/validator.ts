@@ -27,7 +27,7 @@ function parseDate(date: any): Date | null {
 
 // Helper to get the correct shift settings for a given day of the week
 // Obsługuje zarówno nową strukturę z rows, jak i starą strukturę
-function getShiftSettingForDay(date: Date, shiftName: string, params: ScheduleParameters): ShiftSetting | undefined {
+export function getShiftSettingForDay(date: Date, shiftName: string, params: ScheduleParameters): ShiftSetting | undefined {
   const dayOfWeek = getDay(date); // Sunday = 0, Monday = 1, ...
   const dayName = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dayOfWeek] as keyof ScheduleParameters;
   const daySettings = params[dayName];
@@ -55,7 +55,7 @@ function getShiftSettingForDay(date: Date, shiftName: string, params: SchedulePa
 }
 
 // Helper: pobiera listę pracowników przypisanych do zmiany (obsługuje assignments i legacy assignedEmployeeIds)
-function getShiftEmployeeIds(shift: any): string[] {
+export function getShiftEmployeeIds(shift: any): string[] {
   if (!shift) return [];
   if (Array.isArray(shift.assignedEmployeeIds)) return shift.assignedEmployeeIds;
   if (Array.isArray(shift.assignments)) {
@@ -324,7 +324,7 @@ function calculateHours(
         errors.push({
           id: `daily-hours-${employee.id}-${day}`,
           type: 'hours_exceeded',
-          severity: 'warning',
+          severity: 'critical', // P0.2: Changed from 'warning' - hours limits are HARD caps!
           employeeId: employee.id,
           date: shiftDate,
           description: `Przekroczono dzienny limit godzin. Zarejestrowano ${dailyHours[day].toFixed(1)}h, limit to ${employeeLimit.dailyMax}h (etat ${employee.etat}).`,
@@ -338,7 +338,7 @@ function calculateHours(
         errors.push({
           id: `weekly-hours-${employee.id}-${week}`,
           type: 'hours_exceeded',
-          severity: 'warning',
+          severity: 'critical', // P0.2: Changed from 'warning' - hours limits are HARD caps!
           employeeId: employee.id,
           date,
           description: `Przekroczono tygodniowy limit godzin w tygodniu ${week}. Zarejestrowano ${weeklyHours[week].toFixed(1)}h, limit to ${employeeLimit.weeklyMax}h (etat ${employee.etat}).`,
@@ -351,7 +351,7 @@ function calculateHours(
       errors.push({
         id: `monthly-hours-${employee.id}`,
         type: 'hours_exceeded',
-        severity: 'warning',
+        severity: 'critical', // P0.2: Changed from 'warning' - monthlyMax is ABSOLUTE HARD LIMIT!
         employeeId: employee.id,
         date,
         description: `Przekroczono miesięczny limit godzin. Zarejestrowano ${monthlyTotal.toFixed(1)}h, limit to ${employeeLimit.monthlyMax}h (etat ${employee.etat}).`,

@@ -130,6 +130,7 @@ describe('Balance Optimizer E2E Tests', () => {
         dailyMax: 10,
         weeklyMax: 40,
         monthlyTarget: 160,
+        monthlyMax: 160,
         quarterlyMax: 480
       }
     },
@@ -139,6 +140,7 @@ describe('Balance Optimizer E2E Tests', () => {
         dailyMax: 10,
         weeklyMax: 30,
         monthlyTarget: 120,
+        monthlyMax: 120,
         quarterlyMax: 360
       }
     }

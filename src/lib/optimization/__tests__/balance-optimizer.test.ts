@@ -20,6 +20,7 @@ describe('balance-optimizer', () => {
       dailyMax: 10,
       weeklyMax: etat === 1 ? 40 : 30,
       monthlyTarget: etat === 1 ? 160 : 120,
+      monthlyMax: etat === 1 ? 160 : 120,
       quarterlyMax: etat === 1 ? 480 : 360,
     },
   });

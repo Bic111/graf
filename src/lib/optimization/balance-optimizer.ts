@@ -12,7 +12,7 @@
 import { Schedule, Employee, ScheduleParameters, EmployeeWithLimits, EmploymentTypeLimit } from '@/lib/types';
 import { validateSchedule } from '@/lib/validation/validator';
 import type { ValidationConfig } from '@/lib/validation/types';
-import { getDaysInMonth, getDay, parseISO, addDays } from 'date-fns';
+import { getDaysInMonth, getDay, parseISO, addDays, differenceInMinutes } from 'date-fns';
 
 export interface OptimizationResult {
   schedule: Schedule;
@@ -74,13 +74,28 @@ function calculateEmployeeHours(
 
       if (isAssigned) {
         // Oblicz godziny dla tej zmiany
+        // WAŻNE: Używamy differenceInMinutes z date-fns, aby prawidłowo obsługiwać zmiany nocne
         const shiftSetting = (daySettings as any)[shiftName];
         if (shiftSetting?.start && shiftSetting?.end) {
           const [startHour, startMin] = shiftSetting.start.split(':').map(Number);
           const [endHour, endMin] = shiftSetting.end.split(':').map(Number);
 
-          let hours = endHour - startHour + (endMin - startMin) / 60;
-          if (hours < 0) hours += 24; // Zmiany nocne
+          // Utwórz daty robocze do obliczenia długości zmiany
+          const baseDate = new Date(2000, 0, 1); // Bazowa data (jest ignorowana, używamy jedynie do obliczenia różnicy)
+          const startDate = new Date(baseDate.getTime());
+          startDate.setHours(startHour, startMin, 0, 0);
+
+          let endDate = new Date(baseDate.getTime());
+          endDate.setHours(endHour, endMin, 0, 0);
+
+          // Jeśli koniec <= początek, to zmiana nocna przechodzi na następny dzień
+          if (endDate <= startDate) {
+            endDate = addDays(endDate, 1);
+          }
+
+          // Dokładnie oblicz minuty, potem konwertuj na godziny
+          const durationMinutes = differenceInMinutes(endDate, startDate);
+          const hours = durationMinutes / 60;
 
           totalHours += hours;
         }

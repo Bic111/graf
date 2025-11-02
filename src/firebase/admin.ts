@@ -6,17 +6,33 @@ const useEmulators = process.env.NEXT_PUBLIC_USE_EMULATORS === 'true';
 
 if (!getApps().length) {
   if (useEmulators) {
-  logger.debug('[Firebase Admin] Inicjalizuję Firebase Admin SDK dla emulatora');
+    logger.debug('[Firebase Admin] Inicjalizuję Firebase Admin SDK dla emulatora');
     initializeApp();
   } else {
+    // ⚠️ WAŻNE: Service Account Key POWINIEN pochodzić z bezpiecznego źródła:
+    // 1. Najlepiej: Zmienne środowiskowe (np. w Cloud Run, App Engine)
+    // 2. Alternatywa: Plik JSON z restrykcjami dostępu (niecommitowany)
+    // 3. NIGDY: Hardkodowany w kodzie lub commitowany do repozytorium
     const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
     if (!serviceAccountKey || serviceAccountKey.trim() === '') {
-      throw new Error('FIREBASE_SERVICE_ACCOUNT_KEY environment variable is not set. Ustaw NEXT_PUBLIC_USE_EMULATORS=true aby używać emulatora.');
+      const errorMsg =
+        'FIREBASE_SERVICE_ACCOUNT_KEY nie jest ustawiony. Aby wdrożyć na produkcji:\n' +
+        '1. Pobierz JSON z Firebase Console → Project Settings → Service Accounts\n' +
+        '2. Dodaj do zmiennych środowiskowych (nigdy do kodu)\n' +
+        '3. Lub ustaw NEXT_PUBLIC_USE_EMULATORS=true dla lokalnego testowania';
+      throw new Error(errorMsg);
     }
-    const parsedServiceAccountKey = JSON.parse(serviceAccountKey);
-    initializeApp({
-      credential: cert(parsedServiceAccountKey),
-    });
+
+    try {
+      const parsedServiceAccountKey = JSON.parse(serviceAccountKey);
+      initializeApp({
+        credential: cert(parsedServiceAccountKey),
+      });
+      logger.debug('[Firebase Admin] Firebase Admin SDK zainitiowany z Service Account Key');
+    } catch (parseError) {
+      logger.error('[Firebase Admin] Błąd parsowania FIREBASE_SERVICE_ACCOUNT_KEY JSON:', parseError);
+      throw new Error('FIREBASE_SERVICE_ACCOUNT_KEY jest nieprawidłowym JSON-em');
+    }
   }
 }
 

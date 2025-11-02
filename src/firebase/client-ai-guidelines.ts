@@ -29,7 +29,7 @@ export const BUILTIN_GUIDELINES: Omit<AIGuideline, 'id'>[] = [
 export async function initializeBuiltinGuidelines(db: Firestore | null) {
   const firestore = db;
   if (!firestore) {
-    logger.error('Firestore not available');
+    logger.error('[AIGuidelines:initializeBuiltinGuidelines] Firestore niedostępny');
     return [];
   }
 
@@ -61,7 +61,7 @@ export async function loadGuidelines(db: Firestore | null): Promise<AIGuideline[
   await initializeBuiltinGuidelines(db); // Przekazanie db
   const firestore = db;
   if (!firestore) {
-    logger.error('Firestore not available');
+    logger.error('[AIGuidelines:loadGuidelines] Firestore niedostępny');
     return [];
   }
 
@@ -76,7 +76,7 @@ export async function loadGuidelines(db: Firestore | null): Promise<AIGuideline[
 export async function saveApiKey(db: Firestore | null, apiKey: string) {
   const firestore = db;
   if (!firestore) {
-    logger.error('Firestore not available');
+    logger.error('[AIGuidelines:saveApiKey] Firestore niedostępny');
     return;
   }
 
@@ -90,7 +90,7 @@ export async function saveApiKey(db: Firestore | null, apiKey: string) {
 export async function loadApiKey(db: Firestore | null): Promise<string | null> {
   const firestore = db;
   if (!firestore) {
-    logger.error('Firestore not available');
+    logger.error('[AIGuidelines:loadApiKey] Firestore niedostępny');
     return null;
   }
 

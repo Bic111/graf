@@ -17,7 +17,7 @@ export function toDate(value: any): Date | null {
     try {
       return value.toDate();
     } catch (e) {
-      logger.warn('Failed to convert Firebase Timestamp:', e);
+      logger.warn('[DateUtils:toDate] Błąd konwersji Firebase Timestamp:', e);
       return null;
     }
   }
@@ -27,7 +27,7 @@ export function toDate(value: any): Date | null {
     try {
       return parseISO(value);
     } catch (e) {
-      logger.warn('Failed to parse ISO string:', value, e);
+      logger.warn('[DateUtils:toDate] Błąd parsowania ISO string:', value, e);
       return null;
     }
   }
@@ -43,7 +43,7 @@ export function toDate(value: any): Date | null {
       }
       return date;
     } catch (e) {
-      logger.warn('Failed to convert timestamp:', value, e);
+      logger.warn('[DateUtils:toDate] Błąd konwersji timestamp:', value, e);
       return null;
     }
   }
@@ -53,12 +53,12 @@ export function toDate(value: any): Date | null {
     try {
       return new Date(value.seconds * 1000);
     } catch (e) {
-      logger.warn('Failed to convert Firestore Timestamp:', e);
+      logger.warn('[DateUtils:toDate] Błąd konwersji Firestore Timestamp:', e);
       return null;
     }
   }
 
-  logger.warn('Unknown date format:', typeof value, value);
+  logger.warn('[DateUtils:toDate] Nieznany format daty:', typeof value, value);
   return null;
 }
 
