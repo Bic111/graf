@@ -139,11 +139,13 @@ src/
 └── ai/                   # Google Genkit AI orchestration
     ├── genkit.ts         # Genkit instance with Google AI plugin
     ├── prompts.ts        # System prompts (Polish language)
-    └── flows/
-        ├── multi-stage-schedule-generation.ts  # NEW: 5-stage streaming generation
-        ├── ai-schedule-generation.ts           # Legacy single-stage (backward compatibility)
-        ├── ai-optimization-suggestions.ts      # Optimization suggestions
-        └── scheduleRAG.ts                      # Retrieval-Augmented Generation
+    ├── flows/
+    │   ├── multi-stage-schedule-generation.ts  # NEW: 5-stage streaming generation + RAG + Tools
+    │   ├── ai-schedule-generation.ts           # Legacy single-stage (backward compatibility)
+    │   ├── ai-optimization-suggestions.ts      # Optimization suggestions
+    │   └── scheduleRAG.ts                      # Retrieval-Augmented Generation (indexing + retrieval)
+    └── tools/
+        └── schedule-validation-tools.ts        # Genkit Tools: validateEmployeeLimits, checkRestPeriod, calculateEmployeeHours
 ```
 
 ---
@@ -180,6 +182,9 @@ src/
 - **Constraints:** AI generuje dokładnie liczbę kluczy `daysInMonth` z zakresu (np. „1" do „31" na październik)
 - **Input:** Zawsze uwzględnia polskie święta (listy hardkodowane w `src/lib/actions.ts`), urlopy pracowników, parametry zmian.
 - **Output:** Surowy JSON np. `{ "1": { "morning": { "assignedEmployeeIds": ["id"] } } }`
+- **RAG Integration:** Przed generowaniem (Stage 2) automatycznie pobiera podobne grafiki z bazy wiedzy i dodaje jako kontekst do promptu
+- **Genkit Tools:** AI używa narzędzi walidacyjnych w czasie rzeczywistym (`validateEmployeeLimits`, `checkRestPeriod`, `calculateEmployeeHours`)
+- **Auto-indexing:** Po zapisie grafiku (`schedule/page.tsx`) automatycznie indeksuje go do RAG dla przyszłych generacji
 - **Sugerowanie rozwiązań oraz błędów — zawsze w języku polskim**
 - **Konfiguracja AI:** Wyłącznie przez localStorage (`ai_api_key`, `ai_guidelines`) w ustawieniach
 
@@ -405,7 +410,12 @@ export async function generateScheduleAction(
     // 7. Save to Firestore (non-blocking - don't await)
     updateDocumentNonBlocking(firestore, docRef, { schedule: finalSchedule });
 
-    // 8. Return result to client for re-rendering
+    // 8. Auto-index for RAG (non-blocking - don't await)
+    indexScheduleForRAGAction(finalSchedule, employees).catch(error => {
+      logger.warn('RAG indexing failed (non-blocking):', error);
+    });
+
+    // 9. Return result to client for re-rendering
     return {
       success: true,
       schedule: finalSchedule,
@@ -479,19 +489,68 @@ export function ShiftForm() {
 ### Multi-Stage Generation (Recommended)
 **File:** `src/ai/flows/multi-stage-schedule-generation.ts`
 
+**Status:** ✅ Etapy 1-3 ukończone (RAG + Tools + Enhanced Prompts)
+
 5-stage process with real-time progress streaming:
 1. **Validation** - Verify inputs, check employee availability
-2. **Generation** - AI (Gemini) generates raw schedule
+2. **Generation** - AI (Gemini) generates raw schedule **with RAG context + Tools validation**
 3. **Optimization** - AI suggests improvements (load balancing, preferences)
 4. **Review** - Validate AI output against Polish Labor Code
-5. **Finalization** - Save to Firestore, return suggestions
+5. **Finalization** - Save to Firestore, **auto-index for RAG**, return suggestions
+
+**Key Features:**
+- **RAG Retrieval (Stage 2):** Automatycznie pobiera podobne grafiki z bazy wiedzy (top 3) przed generowaniem
+- **Genkit Tools:** AI używa narzędzi walidacyjnych w czasie rzeczywistym podczas generowania:
+  - `validateEmployeeLimits` - sprawdza limity godzin dziennych/tygodniowych/miesięcznych
+  - `checkRestPeriod` - weryfikuje 11h odpoczynku między zmianami
+  - `calculateEmployeeHours` - oblicza aktualne godziny pracownika
+- **Auto-indexing:** Po zapisie grafiku automatycznie indeksuje go do RAG (nieblokujące)
 
 Enable with: `NEXT_PUBLIC_USE_MULTI_STAGE=true`
+
+### RAG (Retrieval-Augmented Generation)
+**File:** `src/ai/flows/scheduleRAG.ts`
+
+**Funkcjonalność:**
+- **Indexing:** Konwertuje `Schedule` do tekstu i zapisuje w vector store z metadanymi (month, year, employeeCount, roles, shift patterns)
+- **Retrieval:** Pobiera podobne grafiki na podstawie zapytania semantycznego
+- **Auto-indexing:** Włączony w `schedule/page.tsx` - każde zapisanie grafiku indeksuje go automatycznie
+
+**Funkcje pomocnicze:**
+- `scheduleToText()` - konwersja Schedule → tekst do embeddingu
+- `extractScheduleMetadata()` - ekstrakcja metadata (month, year, employeeCount, roleDistribution, shiftPattern)
+- `indexScheduleForRAG()` - główna funkcja indeksowania (Server Action: `indexScheduleForRAGAction`)
+
+### Genkit Tools (Walidacja w czasie rzeczywistym)
+**File:** `src/ai/tools/schedule-validation-tools.ts`
+
+**Dostępne Tools:**
+1. **`validateEmployeeLimits`** - Sprawdza limity godzin pracownika:
+   - Input: `employeeId`, `schedule`, `month`, `year`
+   - Output: `isValid`, `violations[]`, `currentHours`, `limits`
+   - Weryfikuje: daily/weekly/monthly limits, zgodność z etatem
+
+2. **`checkRestPeriod`** - Sprawdza odpoczynek między zmianami:
+   - Input: `employeeId`, `shift1End`, `shift2Start`, `requiredHours` (default: 11)
+   - Output: `isValid`, `actualHours`, `violationMessage`
+   - Weryfikuje: min. 11h odpoczynku (Kodeks Pracy)
+
+3. **`calculateEmployeeHours`** - Oblicza godziny pracownika:
+   - Input: `employeeId`, `schedule`, `month`, `year`, `shiftDurations`
+   - Output: `dailyHours`, `weeklyHours`, `monthlyHours`
+   - Oblicza: dzienne/tygodniowe/miesięczne godziny z grafiku
+
+**Użycie w AI:**
+- Tools są dostępne podczas generowania grafiku (Stage 2)
+- AI może wywołać je wielokrotnie (`maxTurns`: fast=5, balanced=10, thorough=15)
+- Tools mają wstrzyknięty kontekst (employees, scheduleParams) przez wrapper functions:
+  - `createValidateEmployeeLimitsToolWithContext()`
+  - `createCalculateEmployeeHoursToolWithContext()`
 
 ### Legacy Single-Stage (Backward Compatibility)
 **File:** `src/ai/flows/ai-schedule-generation.ts`
 
-Simple one-call AI generation (no progress streaming).
+Simple one-call AI generation (no progress streaming, no RAG, no Tools).
 
 ### Building AI Input
 **File:** `src/lib/ai-input-builder.ts`
@@ -510,6 +569,16 @@ Users can customize AI behavior in `/settings` → "Ustawienia AI":
 - Custom rules (e.g., "no shifts on Fridays for John")
 
 Stored in localStorage as `ai_guidelines` and passed to every Genkit flow.
+
+### Plan Implementacji
+**File:** `docs/genkit-enhancement-plan.md`
+
+Szczegółowy plan wdrożenia z checklistą zadań:
+- ✅ **Etap 1:** Integracja RAG (indexing + retrieval) - Ukończony
+- ✅ **Etap 2:** Wdrożenie Genkit Tools - Ukończony
+- ✅ **Etap 3:** Ulepszenie promptu z kontekstem RAG + Tools - Ukończony
+- ⏳ **Etap 4:** Rozszerzenie RAG o embedding podobieństwa - W trakcie
+- ⏳ **Etap 5:** Monitoring i metryki jakości - Planowane
 
 ---
 

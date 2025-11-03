@@ -26,5 +26,6 @@
     "workbench.view.alwaysShowHeaderActions": false,
     "workbench.view.showQuietly": {
         "workbench.panel.output": false
-    }
+    },
+    "terminal.integrated.cursorStyle": "line"
 }

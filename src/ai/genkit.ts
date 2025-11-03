@@ -3,7 +3,20 @@ import {googleAI} from '@genkit-ai/google-genai';
 import { devLocalVectorstore } from '@genkit-ai/dev-local-vectorstore';
 
 // Pobierz klucz API z env na starcie (fallback)
-const envApiKey = process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY;
+// Debug: Log dostępnych kluczy API
+console.log('[GENKIT] Available env vars:', {
+  GOOGLE_GENAI_API_KEY: !!process.env.GOOGLE_GENAI_API_KEY,
+  GEMINI_API_KEY: !!process.env.GEMINI_API_KEY,
+  GOOGLE_GEMINI_API_KEY: !!process.env.GOOGLE_GEMINI_API_KEY,
+});
+
+const envApiKey = process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY;
+
+console.log('[GENKIT] Using API key from:', 
+  process.env.GOOGLE_GENAI_API_KEY ? 'GOOGLE_GENAI_API_KEY' :
+  process.env.GEMINI_API_KEY ? 'GEMINI_API_KEY' :
+  process.env.GOOGLE_GEMINI_API_KEY ? 'GOOGLE_GEMINI_API_KEY' :
+  'NONE - THIS WILL FAIL!');
 
 /**
  * Tworzy instancję Genkit z podanym kluczem API
@@ -11,6 +24,12 @@ const envApiKey = process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY
  */
 function createGenkitInstance(apiKey?: string): ReturnType<typeof genkit> {
   const keyToUse = apiKey || envApiKey;
+  
+  console.log('[GENKIT] createGenkitInstance called with:', {
+    hasApiKeyParam: !!apiKey,
+    hasEnvApiKey: !!envApiKey,
+    keyLength: keyToUse?.length || 0
+  });
 
   const options: GenkitOptions = {
     plugins: [
@@ -18,7 +37,7 @@ function createGenkitInstance(apiKey?: string): ReturnType<typeof genkit> {
       devLocalVectorstore([
         {
           indexName: 'scheduleRAG',
-          embedder: 'googleai/text-embedding-004',
+          embedder: 'googleai/gemini-embedding-001',
         },
       ]),
     ],

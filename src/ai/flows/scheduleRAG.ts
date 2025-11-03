@@ -229,7 +229,6 @@ export async function indexScheduleForRAG(
     
     // Utwórz Document dla Genkit
     const document = Document.fromText(scheduleText, {
-      source: metadata.source,
       section: `schedule-${metadata.month}-${metadata.year}`,
       ...metadata,
     });

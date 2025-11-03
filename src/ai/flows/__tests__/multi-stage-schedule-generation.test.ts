@@ -3,23 +3,12 @@
  */
 
 import { 
-  multiStageScheduleFlow,
   generateScheduleWithRetry,
 } from '../multi-stage-schedule-generation';
 import type { MultiStageScheduleInput } from '../multi-stage-schedule-generation';
 
 describe('Multi-Stage Schedule Flow', () => {
-  describe('Flow Definition', () => {
-    it('should be defined', () => {
-      expect(multiStageScheduleFlow).toBeDefined();
-    });
-
-    it('should have correct name', () => {
-      // Genkit flow nie używa .name właściwości, ale ma konfigurację w __action
-      expect(multiStageScheduleFlow).toBeDefined();
-      expect(typeof multiStageScheduleFlow).toBe('function');
-    });
-  });
+  
 
   describe('Input Validation', () => {
     const createMockInput = (): MultiStageScheduleInput => ({

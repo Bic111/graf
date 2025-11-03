@@ -91,8 +91,13 @@ const aiOptimizationSuggestionsFlow = ai.defineFlow(
     }
     
     const {output} = await aiInstance.generate({
-      model: 'googleai/gemini-2.5-pro',
+      model: 'googleai/gemini-2.5-flash',
       output: {schema: AiOptimizationSuggestionsOutputSchema},
+      config: {
+        temperature: 0.3, // Trochę kreatywności
+        maxOutputTokens: 1024, // Krótkie odpowiedzi
+        topP: 0.9,
+      },
       prompt: `You are an AI assistant designed to provide schedule optimization suggestions based on the provided schedule data, employee data, configuration parameters, and labor regulations. Your output must be in Polish.
 
       Analyze the provided data and generate a list of suggestions to improve the schedule, focusing on aspects like weekend arrangements, holiday coverage, and overall employee satisfaction.  Also, identify any potential compliance issues with the labor regulations and generate corresponding alerts.

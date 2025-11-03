@@ -81,20 +81,45 @@ export function useScheduleGeneration(props: UseScheduleGenerationProps) {
       }));
 
       if (useMultiStage) {
-        // Multi-stage flow z progress updates
+        // Multi-stage flow z symulowanym progress
   logger.debug('🔵 Using MULTI-STAGE flow');
-        setProgress({
-          stage: 'validation',
-          progress: 0,
-          message: 'Rozpoczynam generowanie...',
-        });
         
-        // TODO: W przyszłości można dodać streaming z real-time updates
-        // Na razie używamy standardowego wywołania
-        const result = await generateScheduleAction(null, formData);
+        // Stwórz symulowany postęp etapów
+        const progressStages = [
+          { stage: 'validation' as const, progress: 0, message: 'Rozpoczynam walidację danych...' },
+          { stage: 'validation' as const, progress: 20, message: 'Walidacja wykonana...' },
+          { stage: 'generation' as const, progress: 30, message: 'Generowanie grafiku...' },
+          { stage: 'generation' as const, progress: 40, message: 'AI tworzy harmonogram...' },
+          { stage: 'optimization' as const, progress: 50, message: 'Optymalizacja wyników...' },
+          { stage: 'optimization' as const, progress: 60, message: 'Wyrównywanie obciążenia...' },
+          { stage: 'review' as const, progress: 70, message: 'Sprawdzanie wyników...' },
+          { stage: 'review' as const, progress: 80, message: 'Walidacja zgodności z Kodeksem Pracy...' },
+        ];
+
+        // Uruchom serwer action i jednocześnie symuluj postęp
+        const serverActionPromise = generateScheduleAction(null, formData);
+        
+        // Symuluj postęp etapów
+        for (let i = 0; i < progressStages.length; i++) {
+          const stage = progressStages[i];
+          setProgress({
+            stage: stage.stage,
+            progress: stage.progress,
+            message: stage.message,
+          });
+          await new Promise(resolve => setTimeout(resolve, 800)); // 800ms na każdy etap
+        }
+
+        // Czekaj na zakończenie server action
+        const result = await serverActionPromise;
         
         if (result.error) {
           setError(result.error);
+          setProgress({
+            stage: 'validation',
+            progress: 0,
+            message: 'Błąd generowania',
+          });
         } else {
           const parsed = result.schedule ? JSON.parse(result.schedule) : null;
           setGeneratedSchedule(parsed);
@@ -102,7 +127,7 @@ export function useScheduleGeneration(props: UseScheduleGenerationProps) {
           setGeneratedMonth(result.generatedMonth);
           setGeneratedYear(result.generatedYear);
           
-          // Symuluj końcowy progress
+          // Końcowy progress
           setProgress({
             stage: 'finalization',
             progress: 100,

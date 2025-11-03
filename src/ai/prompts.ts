@@ -83,7 +83,7 @@ OBOWIĄZKOWE: Przed zwróceniem finalnego grafiku:
 - ✓ Jeśli nie możesz naprawić → zwróć błąd z opisem problemu
 
 PRZYKŁAD UŻYCIA:
-```
+\`\`\`
 AI: Planuję przydzielić emp1 na dzień 1 rano i popołudnie
 AI → validateEmployeeLimits(emp1, partialSchedule, 10, 2025)
 Tool: { isValid: true, currentHours: { daily: {"1": 16}, weekly: {}, monthly: 16 }, limits: { dailyMax: 10 } }
@@ -91,7 +91,7 @@ AI: BŁĄD! Dzień 1: 16h > limit 10h. Poprawiam - przydzielam tylko rano, popo�
 AI → checkRestPeriod(emp1, "2025-10-01T14:00", "2025-10-02T06:00")
 Tool: { isValid: true, hoursBetween: 16, requiredHours: 11 }
 AI: OK, przerwa wystarczająca. Finalny grafik gotowy.
-```
+\`\`\`
 
 ═══════════════════════════════════════════════════════════════════════════════
 

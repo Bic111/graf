@@ -11,7 +11,7 @@
  * - Enhanced error handling z retry logic
  */
 
-import { ai } from '@/ai/genkit';
+import { ai, createGenkitWithApiKey } from '@/ai/genkit';
 import { logger } from '@/lib/logger';
 import { z } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
@@ -44,6 +44,7 @@ const MultiStageScheduleInputSchema = z.object({
   aiInputV2: z.string().describe('Complete AIInput v2 structure as JSON string'),
   requiresUserReview: z.boolean().optional().default(false).describe('Whether to pause for user review'),
   optimizationLevel: z.enum(['fast', 'balanced', 'thorough']).optional().default('balanced'),
+  apiKey: z.string().optional().describe('Google Gemini API key'),
 });
 
 export type MultiStageScheduleInput = z.infer<typeof MultiStageScheduleInputSchema>;
@@ -191,13 +192,18 @@ function generateQualityReport(schedule: any, statistics: z.infer<typeof Schedul
 // MAIN FLOW
 // ============================================================================
 
-export const multiStageScheduleFlow = ai.defineFlow(
-  {
-    name: 'multiStageScheduleFlow',
-    inputSchema: MultiStageScheduleInputSchema,
-    streamSchema: ScheduleProgressSchema,
-    outputSchema: CompleteScheduleOutputSchema,
-  },
+// Helper function do tworzenia flow z kluczem API
+function createMultiStageFlowWithApiKey(apiKey?: string) {
+  // Użyj przekazanego klucza API lub fallback do globalnej instancji
+  const aiInstance = apiKey ? createGenkitWithApiKey(apiKey) : ai;
+  
+  return aiInstance.defineFlow(
+    {
+      name: 'multiStageScheduleFlow',
+      inputSchema: MultiStageScheduleInputSchema,
+      streamSchema: ScheduleProgressSchema,
+      outputSchema: CompleteScheduleOutputSchema,
+    },
   async (input, { sendChunk }) => {
     try {
       // ======================================================================
@@ -428,7 +434,10 @@ export const multiStageScheduleFlow = ai.defineFlow(
           })
         },
         config: {
-          maxTurns, // Limit tool calling iterations - zwiększone dla Tools
+          maxTurns: 15, // Zwiększone dla Tools
+          temperature: 0.1, // Konsekwentne wyniki
+          maxOutputTokens: 8192, // Duży kontekst
+          topP: 0.85, // Stabilne odpowiedzi
         },
       });
 
@@ -528,47 +537,8 @@ export const multiStageScheduleFlow = ai.defineFlow(
         }
       });
 
-      // Przygotuj mapę czasu trwania zmian z shiftModel
-      const shiftDurations: Record<string, number> = {};
-      if (aiInput.shiftModel?.days) {
-        // Zbierz wszystkie unikalne czasy trwania zmian z każdego dnia
-        Object.values(aiInput.shiftModel.days as any).forEach((daySetting: any) => {
-          if (daySetting.rows && Array.isArray(daySetting.rows)) {
-            daySetting.rows.forEach((row: any) => {
-              ['morning', 'middle', 'afternoon', 'evening', 'night'].forEach((shift: string) => {
-                if (row[shift]?.start && row[shift]?.end) {
-                  // Oblicz czas trwania
-                  const [startH, startM] = row[shift].start.split(':').map(Number);
-                  const [endH, endM] = row[shift].end.split(':').map(Number);
-                  let duration = (endH * 60 + endM) - (startH * 60 + startM);
-
-                  // Jeśli koniec jest następnego dnia (ujemna różnica), dodaj 24h
-                  if (duration < 0) {
-                    duration += 24 * 60;
-                  }
-
-                  shiftDurations[shift] = Math.round(duration / 60 * 10) / 10; // Konwertuj na godziny, zaokrąglij do 0.1h
-                }
-              });
-            });
-          } else if (daySetting.morning && daySetting.afternoon) {
-            // Stary format - zbierz też z niego
-            ['morning', 'middle', 'afternoon', 'evening', 'night'].forEach((shift: string) => {
-              if (daySetting[shift]?.start && daySetting[shift]?.end) {
-                const [startH, startM] = daySetting[shift].start.split(':').map(Number);
-                const [endH, endM] = daySetting[shift].end.split(':').map(Number);
-                let duration = (endH * 60 + endM) - (startH * 60 + startM);
-                if (duration < 0) {
-                  duration += 24 * 60;
-                }
-                shiftDurations[shift] = Math.round(duration / 60 * 10) / 10;
-              }
-            });
-          }
-        });
-      }
-
-      logger.debug('[Stage3] Shift durations extracted:', shiftDurations);
+      // Użyj istniejącej zmiennej shiftDurations zadeklarowanej wcześniej
+      logger.debug('[Stage3] Using shiftDurations from earlier stage:', Object.keys(shiftDurations).length, 'shifts mapped');
 
       let optimizedSchedule: Schedule;
       try {
@@ -658,7 +628,13 @@ export const multiStageScheduleFlow = ai.defineFlow(
       };
     }
   }
-);
+  );
+}
+
+// Funkcja tworząca flow z kluczem API (nieeksportowana)
+function createMultiStageScheduleFlow(apiKey?: string) {
+  return createMultiStageFlowWithApiKey(apiKey);
+}
 
 // ============================================================================
 // WRAPPER Z RETRY LOGIC
@@ -669,6 +645,9 @@ export async function generateScheduleWithRetry(
   maxRetries: number = 3
 ): Promise<CompleteScheduleOutput> {
   let lastError: Error | null = null;
+
+  // Stwórz flow z odpowiednim kluczem API
+  const multiStageScheduleFlow = createMultiStageScheduleFlow(input.apiKey);
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -714,7 +693,8 @@ export async function generateScheduleWithRetry(
 
 export async function* streamScheduleGeneration(input: MultiStageScheduleInput) {
   try {
-    const response = multiStageScheduleFlow.stream(input);
+    const flow = createMultiStageScheduleFlow(input.apiKey);
+    const response = flow.stream(input);
 
     for await (const chunk of response.stream) {
       try {

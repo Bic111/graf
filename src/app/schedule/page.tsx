@@ -39,7 +39,6 @@ import { BalanceOptimizerPanel } from '@/components/app/BalanceOptimizerPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import type { DailySchedule, EmploymentTypeLimit } from '@/lib/types';
-import { logger } from '@/lib/logger';
 
 const initialState = {
   schedule: null,

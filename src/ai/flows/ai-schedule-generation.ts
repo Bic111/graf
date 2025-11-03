@@ -148,6 +148,11 @@ const generateScheduleFlow = ai.defineFlow(
         model: 'googleai/gemini-2.5-pro',
         output: { schema: GenerateScheduleOutputSchema },
         prompt,
+        config: {
+          temperature: 0.1,
+          maxOutputTokens: 8192,
+          topP: 0.85,
+        },
       });
 
       logger.debug('[AI] Grafik wygenerowany pomyślnie');

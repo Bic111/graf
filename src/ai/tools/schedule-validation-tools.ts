@@ -1,4 +1,4 @@
-'use server';
+
 
 /**
  * @fileOverview Genkit Tools dla walidacji grafiku podczas generowania przez AI
@@ -26,6 +26,7 @@ import { differenceInHours, getISOWeek, parseISO } from 'date-fns';
 export const validateEmployeeLimitsTool = ai.defineTool(
   {
     name: 'validateEmployeeLimits',
+    description: 'Sprawdza czy pracownik nie przekracza limitów godzinowych (daily, weekly, monthly)',
     inputSchema: z.object({
       employeeId: z.string().describe('ID pracownika do sprawdzenia'),
       schedule: z.any().describe('Aktualny (częściowy) grafik do sprawdzenia'),
@@ -171,6 +172,7 @@ export const validateEmployeeLimitsTool = ai.defineTool(
 export const checkRestPeriodTool = ai.defineTool(
   {
     name: 'checkRestPeriod',
+    description: 'Sprawdza czy jest zachowana wymagana liczba godzin odpoczynku między zmianami',
     inputSchema: z.object({
       employeeId: z.string().describe('ID pracownika'),
       previousShiftEnd: z.string().describe('Koniec poprzedniej zmiany (ISO datetime: "2025-10-15T14:00:00")'),
@@ -234,6 +236,7 @@ export const checkRestPeriodTool = ai.defineTool(
 export const calculateEmployeeHoursTool = ai.defineTool(
   {
     name: 'calculateEmployeeHours',
+    description: 'Oblicza godziny pracy dla pracownika w grafiku',
     inputSchema: z.object({
       employeeId: z.string().describe('ID pracownika'),
       schedule: z.any().describe('Aktualny grafik'),
@@ -271,7 +274,7 @@ export const calculateEmployeeHoursTool = ai.defineTool(
         for (const shiftName in schedule[day]) {
           if (getShiftEmployeeIds(schedule[day][shiftName]).includes(input.employeeId)) {
             // Najpierw spróbuj użyć shiftDurations
-            let hours = shiftDurations[shiftName];
+            let hours: number | undefined = shiftDurations[shiftName];
             
             // Jeśli brak w shiftDurations, użyj scheduleParams
             if (hours === undefined) {
@@ -293,7 +296,7 @@ export const calculateEmployeeHoursTool = ai.defineTool(
               }
             }
 
-            if (hours && hours > 0) {
+            if (hours !== undefined && hours > 0) {
               dailyHours[day] = (dailyHours[day] || 0) + hours;
               weeklyHoursMap[week] = (weeklyHoursMap[week] || 0) + hours;
               monthlyTotal += hours;
@@ -340,6 +343,7 @@ export function createValidateEmployeeLimitsToolWithContext(
   return ai.defineTool(
     {
       name: 'validateEmployeeLimits',
+      description: 'Sprawdza czy pracownik nie przekracza limitów godzinowych (daily, weekly, monthly)',
       inputSchema: z.object({
         employeeId: z.string().describe('ID pracownika do sprawdzenia'),
         schedule: z.any().describe('Aktualny (częściowy) grafik do sprawdzenia'),
@@ -457,6 +461,7 @@ export function createCalculateEmployeeHoursToolWithContext(
   return ai.defineTool(
     {
       name: 'calculateEmployeeHours',
+      description: 'Oblicza godziny pracy dla pracownika w grafiku',
       inputSchema: z.object({
         employeeId: z.string().describe('ID pracownika'),
         schedule: z.any().describe('Aktualny grafik'),
@@ -484,7 +489,7 @@ export function createCalculateEmployeeHoursToolWithContext(
 
         for (const shiftName in schedule[day]) {
           if (getShiftEmployeeIds(schedule[day][shiftName]).includes(input.employeeId)) {
-            let hours = shiftDurations[shiftName];
+            let hours: number | undefined = shiftDurations[shiftName];
             
             if (hours === undefined) {
               const setting = getShiftSettingForDay(shiftDate, shiftName, scheduleParams);
@@ -505,7 +510,7 @@ export function createCalculateEmployeeHoursToolWithContext(
               }
             }
 
-            if (hours && hours > 0) {
+            if (hours !== undefined && hours > 0) {
               dailyHours[day] = (dailyHours[day] || 0) + hours;
               weeklyHoursMap[week] = (weeklyHoursMap[week] || 0) + hours;
               monthlyTotal += hours;

@@ -201,6 +201,8 @@ function mapEmploymentLimitsToEmployees(
   });
 }
 
+
+
 export async function generateScheduleAction(
   prevState: any,
   formData: FormData
@@ -327,6 +329,24 @@ export async function generateScheduleAction(
         };
       }
 
+      // Pobierz apiKey z formData, lub z env fallback
+      const apiKey = formData.get("apiKey") as string | undefined || 
+                     process.env.GOOGLE_GENAI_API_KEY || 
+                     process.env.GEMINI_API_KEY ||
+                     process.env.GOOGLE_GEMINI_API_KEY;
+
+      if (!apiKey) {
+        logger.error('[generateScheduleAction] Brak klucza API - ani z formData, ani ze zmiennych środowiskowych');
+        return {
+          schedule: null,
+          suggestions: null,
+          error: 'Brak klucza API Gemini. Skonfiguruj klucz API w ustawieniach lub sprawdź zmienne środowiskowe.',
+        };
+      }
+
+      logger.debug('[generateScheduleAction] Używam klucza API z:', 
+        formData.get("apiKey") ? 'formData' : 'zmienne środowiskowe');
+
       // Uruchom wieloetapowy flow (bez łańcucha workflow), z prostym retry
       const msResult = await generateScheduleWithRetry({
         month,
@@ -334,6 +354,7 @@ export async function generateScheduleAction(
         aiInputV2: JSON.stringify(aiInputV2),
         requiresUserReview: false,
         optimizationLevel: 'balanced',
+        apiKey, // Przekazujemy apiKey!
       });
 
       if (msResult.status === 'failed') {
